@@ -13,7 +13,7 @@
 <helmet>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <script src="offline-sync.js"></script>
   <script src="supabase-config.js"></script>
   <style>
@@ -480,13 +480,16 @@ class Component extends DCLogic {
 
   componentDidMount() {
     const sb = window.getSupabase();
+    let loaded = false;
+    const enter = () => { this.setState({ authChecked: true, authed: true }); if (!loaded) { loaded = true; this.loadAll(); } };
     sb.auth.getSession().then(({ data }) => {
-      this.setState({ authChecked: true, authed: !!(data && data.session) });
-      if (data && data.session) this.loadAll();
+      if (data && data.session) enter();
+      else this.setState({ authChecked: true });
     });
-    sb.auth.onAuthStateChange((_event, session) => {
-      this.setState({ authed: !!session });
-      if (session) this.loadAll();
+    // Only a real sign-in or sign-out changes the screen — hourly token renewals must not reload all data.
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') { loaded = false; this.setState({ authed: false }); return; }
+      if (session && !this.state.authed) enter();
     });
   }
 

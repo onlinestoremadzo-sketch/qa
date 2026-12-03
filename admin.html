@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="image-slot.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <script src="offline-sync.js"></script>
   <script src="supabase-config.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -2847,10 +2847,16 @@ class Component extends DCLogic {
     const resync = () => { if (this.state.authed) this.loadAll(); };
     window.addEventListener('madzo-synced', resync);
     window.addEventListener('madzo-online', resync);
-    sb.auth.onAuthStateChange((_event, session) => {
-      if (!session && !navigator.onLine && window.madzoOffline && window.madzoOffline.hasStoredSession()) return; // offline: keep the saved login
-      this.setState({ authed: !!session });
-      if (session) this.loadAll();
+    // Only a real sign-in or sign-out changes the screen. Token renewals (TOKEN_REFRESHED) happen every hour
+    // and must not reload all data — reloading on every renewal can snowball into too many renewals (error 429)
+    // and Supabase then ends the login.
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        if (!navigator.onLine && window.madzoOffline && window.madzoOffline.hasStoredSession()) return; // offline: keep the saved login
+        this.setState({ authed: false }); return;
+      }
+      if (!session) return;
+      if (!this.state.authed || !entered) { entered = true; this.setState({ authChecked: true, authed: true }); this.loadAll(); }
     });
   }
 

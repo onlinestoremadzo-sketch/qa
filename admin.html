@@ -852,6 +852,9 @@
                     <option value="delivered">Delivered</option>
                   </select>
                 </label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72;">Order date
+                  <input value="{{ noDate }}" onChange="{{ noOnDate }}" type="date" aria-label="Order date" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;">
+                </label>
                 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72;">Payment status
                   <select value="{{ newOrder.paymentStatus }}" onChange="{{ onNOPaymentStatus }}" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; cursor: pointer;">
                     <option value="paid">Paid</option>
@@ -1015,6 +1018,9 @@
                           </div>
                         </sc-for>
                         <sc-if value="{{ o.retNone }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12.5px; color: #857D72;">Everything on this entry has already been returned.</div></sc-if>
+                        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72; max-width: 220px;">Return date
+                          <input value="{{ o.retDate }}" onChange="{{ o.onRetDate }}" type="date" aria-label="Return date" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;">
+                        </label>
                         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72;">Remarks
                           <input value="{{ o.retRemarks }}" onChange="{{ o.onRetRemarks }}" aria-label="Return remarks" placeholder="Reason for the return (optional)" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none;">
                         </label>
@@ -1057,6 +1063,9 @@
                           <option value="delivered">Delivered</option>
                           <option value="returned" disabled>Returned</option>
                         </select>
+                      </label>
+                      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72;">Order date
+                        <input value="{{ o.edDate }}" onChange="{{ o.edOnDate }}" type="date" aria-label="Edit order date" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;">
                       </label>
                       <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72;">Payment status
                         <select value="{{ o.edPaymentStatus }}" onChange="{{ o.onEdPaymentStatus }}" disabled="{{ o.edRetLock }}" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; cursor: pointer;">
@@ -1667,6 +1676,9 @@
                           </div>
                         </sc-for>
                         <sc-if value="{{ g.retNone }}" hint-placeholder-val="{{ false }}"><div style="font-size: 12.5px; color: #857D72;">Everything on this entry has already been returned.</div></sc-if>
+                        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72; max-width: 220px;">Return date
+                          <input value="{{ g.retDate }}" onChange="{{ g.onRetDate }}" type="date" aria-label="Return date" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;">
+                        </label>
                         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72;">Remarks
                           <input value="{{ g.retRemarks }}" onChange="{{ g.onRetRemarks }}" aria-label="Return remarks" placeholder="Reason for the return (optional)" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none;">
                         </label>
@@ -2778,7 +2790,7 @@ class Component extends DCLogic {
       editDraft: null,
       editError: '', rateView: null, dbReturns: [], retMissing: false, retDraft: null, retError: '', savingRet: false, dbAudit: [], auditMissing: false,
       showOrderForm: false,
-      newOrder: { id: '', source: '', name: '', phone: '', zone: '', address: '', notes: '', status: 'new', paymentStatus: 'pending', payMethod: 'cash', discType: 'amount', discValue: '', adj: '', exp: '', expType: '', items: [] },
+      newOrder: { id: '', source: '', name: '', phone: '', zone: '', address: '', notes: '', status: 'new', paymentStatus: 'pending', payMethod: 'cash', discType: 'amount', discValue: '', adj: '', exp: '', expType: '', date: '', items: [] },
       newOrderError: '',
       translating: false, transMsg: '',
       prodPage: 1,
@@ -2967,6 +2979,7 @@ class Component extends DCLogic {
       retOpen: open, retLines: lines, retNone: open && !d.lines.length,
       retTitle: kind === 'sales' ? 'Sales return — ' + ref : 'Purchase return — ' + ref,
       retHint: kind === 'sales' ? 'Returned items go back into stock; the full price paid is refunded.' : 'Returned items leave your stock; the full purchase price comes back from the supplier.',
+      retDate: open ? (d.date || this.localDay()) : '', onRetDate: (e) => { const v = e.target.value; this.setState(s => ({ retDraft: { ...s.retDraft, date: v } })); },
       retRemarks: open ? d.remarks : '', onRetRemarks: (e) => { const v = e.target.value; this.setState(s => ({ retDraft: { ...s.retDraft, remarks: v } })); },
       retError: open ? this.state.retError : '', retTotal: (kind === 'sales' ? 'Refund: ' : 'Credit: ') + q2(total) + ' QAR',
       retSaveLabel: this.state.savingRet ? 'Saving…' : (kind === 'sales' ? 'Save sales return' : 'Save purchase return'),
@@ -2993,7 +3006,7 @@ class Component extends DCLogic {
     if (sales) { const o = (this.state.dbOrders || []).find(x => x.id === d.ref); paid = !!o && String(o.paymentStatus || '').toLowerCase() === 'paid'; }
     else { const g = (this.state.dbGRNs || []).find(x => x.id === d.ref); paid = !!g && g.payMode !== 'credit'; }
     this.setState({ savingRet: true, retError: '' });
-    const today = new Date().toISOString().slice(0, 10);
+    const today = d.date || this.localDay();
     const r1 = await sb.from('returns').insert({ id, kind: d.kind, ref_id: d.ref, party: partyName || '', return_date: today, items, total, paid, remarks: String(d.remarks || '').trim() || null });
     if (r1.error) return fail(this.isMissingTable(r1.error) ? 'Run madzo-update-21.sql in Supabase (SQL Editor) first.' : r1.error.message);
     const rows = items.map(i => ({ sku: i.sku, quantity: sales ? i.qty : -i.qty, buying_price: 0, selling_price: 0, received_date: today, source_type: sales ? 'sales_return' : 'purchase_return', source_id: id, notes: (sales ? 'Sales return ' : 'Purchase return ') + id + ' (' + d.ref + ')' }));
@@ -3282,6 +3295,15 @@ class Component extends DCLogic {
       const { data, error } = await window.getSupabase().from('ledger_accounts').select('id,name,kind').order('name', { ascending: true });
       if (!error) this.setState({ dbLedAccounts: data || [] });
     } catch (e) { /* table not created yet — Paid by just shows MADZO */ }
+  }
+
+  // Local calendar day (YYYY-MM-DD) — toISOString() would give yesterday's date before 3am in Qatar.
+  localDay(ts) { const d = ts ? new Date(ts) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // A chosen day as a timestamp, keeping a time of day (now, or the original order's time) so the order sorts sensibly.
+  dayToIso(day, keepTs) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day || ''); if (!m) return null;
+    const t = keepTs ? new Date(keepTs) : new Date();
+    return new Date(+m[1], +m[2] - 1, +m[3], t.getHours(), t.getMinutes(), t.getSeconds()).toISOString();
   }
 
   async loadGRNs() {
@@ -4790,7 +4812,7 @@ class Component extends DCLogic {
     try {
       const sb = window.getSupabase();
       await sb.from('inventory_batches').delete().eq('source_type', 'sale').eq('source_id', orderId);
-      const today = new Date().toISOString().slice(0, 10);
+      const today = this.localDay();
       const bySku = {};
       (lines || []).filter(l => l.sku && Number(l.qty) > 0).forEach(l => { bySku[l.sku] = (bySku[l.sku] || 0) + (Number(l.qty) || 0); });
       const rows = Object.keys(bySku)
@@ -4815,7 +4837,7 @@ class Component extends DCLogic {
       await sb.from('inventory_batches').delete().eq('source_type', 'purchase').eq('source_id', poId);
       // Purchase orders no longer change stock — only GRN entries add stock (and sales remove it).
       if (true) { this.loadBatches(); return; }
-      const today = new Date().toISOString().slice(0, 10);
+      const today = this.localDay();
       const rows = (items || [])
         .filter(it => it.code && (Number(it.qty) > 0 || Number(it.bonus) > 0))
         .map(it => ({
@@ -5414,7 +5436,7 @@ class Component extends DCLogic {
             id: o.id, source: o.source && o.source !== 'storefront' ? o.source : '',
             name: o.name || '', phone: o.phone || '', zone: o.zone || '', address: o.address || '',
             notes: o.notes || '', status: o.status || 'new', paymentStatus: o.paymentStatus || 'pending', payMethod: o.payMethod || '',
-            discType: o.discType || 'amount', discValue: o.discount > 0 && o.discValue ? String(o.discValue) : '', adj: o.adjustment ? String(o.adjustment) : '', exp: o.expense ? String(o.expense) : '', expType: o.expenseType || '',
+            discType: o.discType || 'amount', discValue: o.discount > 0 && o.discValue ? String(o.discValue) : '', adj: o.adjustment ? String(o.adjustment) : '', exp: o.expense ? String(o.expense) : '', expType: o.expenseType || '', date: this.localDay(o.ts),
             items: (o.lines || []).map(l => ({ name: l.name, qty: l.qty, price: l.free ? 0 : (l.disc > 0 && l.unit != null ? l.unit : Math.round((l.total || 0) / (l.qty || 1))), discType: l.disc > 0 ? (l.discType || 'amount') : 'amount', discValue: l.disc > 0 && l.discValue ? String(l.discValue) : '', free: !!l.free, sku: l.sku || '', brand: l.brand || '', nameEn: l.nameEn || '' }))
           }
         }),
@@ -5439,6 +5461,7 @@ class Component extends DCLogic {
         edOnDiscType: (e) => { const v = e.target.value; this.setState(s => ({ editOrderDraft: { ...s.editOrderDraft, discType: v }, editOrderErr: '' })); },
         edDiscValue: ed.discValue == null ? '' : ed.discValue, edOnDiscValue: setEd('discValue'),
         edAdj: ed.adj == null ? '' : ed.adj, edOnAdj: setEd('adj'),
+        edDate: ed.date || this.localDay(o.ts), edOnDate: setEd('date'),
         edExp: ed.exp == null ? '' : ed.exp, edOnExp: setEd('exp'), edExpType: ed.expType || '', edOnExpType: setEd('expType'),
         hasExp: (Number(o.expense) || 0) > 0, expText: fmt(Number(o.expense) || 0) + (o.expenseType ? ' · ' + o.expenseType : ''),
         hasAdj: (Number(o.adjustment) || 0) !== 0, adjText: ((Number(o.adjustment) || 0) > 0 ? '+ ' : '− ') + fmt(Math.abs(Number(o.adjustment) || 0)),
@@ -5484,6 +5507,7 @@ class Component extends DCLogic {
           };
           if ((dr.payMethod || '') !== (o.payMethod || '')) patchO.payment_method = dr.payMethod || null;
           if (adjE !== (Number(o.adjustment) || 0)) patchO.adjustment = adjE;
+          if (dr.date && dr.date !== this.localDay(o.ts)) { const iso = this.dayToIso(dr.date, o.ts); if (iso) patchO.created_at = iso; }
           const expE = Math.max(0, Math.round((Number(dr.exp) || 0) * 100) / 100);
           if (expE !== (Number(o.expense) || 0)) patchO.expense = expE;
           const expTypeE = String(dr.expType || '').trim();
@@ -5545,7 +5569,7 @@ class Component extends DCLogic {
     const filteredPOs = poQ
       ? pos.filter(p => (p.id + ' ' + (p.supplier || '')).toLowerCase().includes(poQ))
       : pos;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = this.localDay();
 
     const setPO = (key) => (e) => this.setState(s => ({ newPO: { ...s.newPO, [key]: e.target.value }, poError: '' }));
     const suppliers = this.state.dbSuppliers || [];
@@ -5872,7 +5896,7 @@ class Component extends DCLogic {
           id: o.id, source: o.source && o.source !== 'storefront' ? o.source : '',
           name: o.name || '', phone: o.phone || '', zone: o.zone || '', address: o.address || '',
           notes: o.notes || '', status: o.status || 'new', paymentStatus: o.paymentStatus || 'pending', payMethod: o.payMethod || '',
-          discType: o.discType || 'amount', discValue: o.discount > 0 && o.discValue ? String(o.discValue) : '', adj: o.adjustment ? String(o.adjustment) : '', exp: o.expense ? String(o.expense) : '', expType: o.expenseType || '',
+          discType: o.discType || 'amount', discValue: o.discount > 0 && o.discValue ? String(o.discValue) : '', adj: o.adjustment ? String(o.adjustment) : '', exp: o.expense ? String(o.expense) : '', expType: o.expenseType || '', date: this.localDay(o.ts),
           items: (o.lines || []).map(l => ({ name: l.name, qty: l.qty, price: l.free ? 0 : (l.disc > 0 && l.unit != null ? l.unit : Math.round((l.total || 0) / (l.qty || 1))), discType: l.disc > 0 ? (l.discType || 'amount') : 'amount', discValue: l.disc > 0 && l.discValue ? String(l.discValue) : '', free: !!l.free, sku: l.sku || '', brand: l.brand || '', nameEn: l.nameEn || '' }))
         }
       }, () => window.scrollTo(0, 0));
@@ -6692,6 +6716,7 @@ class Component extends DCLogic {
       noOnDiscType: (e) => { const v = e.target.value; this.setState(s => ({ newOrder: { ...s.newOrder, discType: v }, newOrderError: '' })); },
       noDiscValue: no.discValue == null ? '' : no.discValue, noOnDiscValue: setNO('discValue'),
       noAdj: no.adj == null ? '' : no.adj, noOnAdj: setNO('adj'),
+      noDate: no.date || this.localDay(), noOnDate: setNO('date'),
       noExp: no.exp == null ? '' : no.exp, noOnExp: setNO('exp'), noExpType: no.expType || '', noOnExpType: setNO('expType'),
       noHasDisc: newOrderDisc > 0, noSubtotal: fmt(newOrderSubNum), noDiscLabel: fmt(newOrderDisc) + (no.discType === 'percent' ? ' (' + (Number(no.discValue) || 0) + '%)' : ''),
       saveNewOrder: async () => {
@@ -6714,8 +6739,10 @@ class Component extends DCLogic {
         if (dcN.err) { this.setState({ newOrderError: dcN.err }); return; }
         const adjN = Math.round((Number(no.adj) || 0) * 100) / 100;
         const total = Math.round((subN - dcN.disc + adjN) * 100) / 100;
+        const pickedDay = no.date && no.date !== this.localDay() ? this.dayToIso(no.date) : null;
         const orderRow = {
           id,
+          ...(pickedDay ? { created_at: pickedDay } : {}),
           customer_name: no.name.trim(),
           phone: qPhone,
           zone: no.zone.trim(),
@@ -6742,7 +6769,7 @@ class Component extends DCLogic {
         if (methodNotSaved) alert('Order saved — but its payment method could not be stored yet. Run madzo-update-3.sql in Supabase, then set it from Edit.');
         this.setState({
           showOrderForm: false, newOrderError: '', salesView: 'details',
-          newOrder: { id: '', source: '', name: '', phone: '', zone: '', address: '', notes: '', status: 'new', paymentStatus: 'pending', payMethod: 'cash', discType: 'amount', discValue: '', adj: '', exp: '', expType: '', items: [] }
+          newOrder: { id: '', source: '', name: '', phone: '', zone: '', address: '', notes: '', status: 'new', paymentStatus: 'pending', payMethod: 'cash', discType: 'amount', discValue: '', adj: '', exp: '', expType: '', date: '', items: [] }
         });
         this.loadOrders();
         } finally { this._savingNewOrder = false; }

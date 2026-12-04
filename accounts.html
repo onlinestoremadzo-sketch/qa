@@ -734,7 +734,7 @@ class Component extends DCLogic {
 
     const setEx = (key) => (e) => this.setState(s => ({ newExpense: { ...s.newExpense, [key]: e.target.value }, expenseError: '' }));
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
     const pillActive = (cond) => cond ? { bg: '#2E2A26', color: '#FDF9F4' } : { bg: '#FDF9F4', color: '#857D72' };
     const pm1 = pillActive(this.state.period === 'month');
     const pm2 = pillActive(this.state.period === 'lastMonth');
@@ -763,7 +763,7 @@ class Component extends DCLogic {
     const selAcc = ledAccounts.find(a => a.id === this.state.ledSel) || null;
     const selT = selAcc ? ledTotals(selAcc.id) : { given: 0, spent: 0, back: 0, balance: 0, count: 0 };
     const selBT = balText(selT.balance);
-    const blankEntry = () => ({ origId: null, date: new Date().toISOString().slice(0, 10), kind: 'expense', amount: '', category: '', description: '' });
+    const blankEntry = () => ({ origId: null, date: (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })(), kind: 'expense', amount: '', category: '', description: '' });
     const enD = this.state.ledEnDraft || blankEntry();
     const accD = this.state.ledAccDraft || { name: '', kind: 'person', phone: '', notes: '' };
     const setAcc = (k) => (e) => { const v = e.target.value; this.setState(s => ({ ledAccDraft: { ...(s.ledAccDraft || {}), [k]: v }, ledAccErr: '' })); };

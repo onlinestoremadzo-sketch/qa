@@ -22,6 +22,16 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <script src="offline-sync.js"></script>
   <script src="supabase-config.js"></script>
+  <script>
+  // Google Drive share links ("…/file/d/ID/view", "open?id=ID") open a Drive page, not the picture, so they
+  // show blank. Turn them into Drive's direct picture address (the file must be shared "Anyone with the link").
+  window.madzoDirectImg = function (u) {
+    u = String(u || '').trim();
+    if (!/drive\.google\.com|docs\.google\.com/.test(u)) return u;
+    var m = u.match(/\/d\/([A-Za-z0-9_-]{10,})/) || u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+    return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1600' : u;
+  };
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
@@ -2609,6 +2619,9 @@
             <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Instagram (shown in the store footer — handle or link)
               <input value="{{ setIg }}" onChange="{{ onSetIg }}" placeholder="@madzo.qa" aria-label="Instagram handle" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 12px 14px; font-size: 15px; outline: none; direction: ltr;" style-focus="border-color: #461610;">
             </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Facebook page (shown in the store footer — page link or name; leave empty to hide)
+              <input value="{{ setFb }}" onChange="{{ onSetFb }}" placeholder="https://www.facebook.com/…" aria-label="Facebook page" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 12px 14px; font-size: 15px; outline: none; direction: ltr;" style-focus="border-color: #461610;">
+            </label>
             <button onClick="{{ saveSettings }}" style="background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer;" style-hover="background: #39120D;">Save settings</button>
             <sc-if value="{{ savedMsg }}" hint-placeholder-val="{{ false }}">
               <p style="color: #1E8A4C; font-size: 13px; margin: 0; text-align: center;">Saved ✓</p>
@@ -2616,6 +2629,35 @@
             <sc-if value="{{ setErr }}" hint-placeholder-val="{{ false }}">
               <p style="color: #C0392B; font-size: 13px; margin: 0; text-align: center;">{{ setErr }}</p>
             </sc-if>
+          </div>
+          <h2 style="font-size: 16px; font-weight: 600; margin: 24px 0 10px;">Offer pop-up (National Day, New Year…)</h2>
+          <div style="background: #FDF9F4; border: 1px solid #E7DECF; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #2E2A26; cursor: pointer;">
+              <input type="checkbox" checked="{{ prOn }}" onChange="{{ onPrOn }}" style="width: 18px; height: 18px;"> Offer is on
+            </label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Offer name (English)<input value="{{ prName }}" onChange="{{ onPrName }}" maxlength="40" placeholder="National Day offer" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Offer name (Arabic)<input value="{{ prNameAr }}" onChange="{{ onPrNameAr }}" maxlength="40" dir="rtl" placeholder="عرض اليوم الوطني" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Discount %<input value="{{ prPct }}" onChange="{{ onPrPct }}" type="number" min="1" max="90" placeholder="20" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Minimum cart (QAR)<input value="{{ prMin }}" onChange="{{ onPrMin }}" type="number" min="0" placeholder="200" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Starts<input value="{{ prStart }}" onChange="{{ onPrStart }}" type="date" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Ends<input value="{{ prEnd }}" onChange="{{ onPrEnd }}" type="date" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Pop-up description (English, optional)<textarea value="{{ prDesc }}" onChange="{{ onPrDesc }}" rows="2" maxlength="240" placeholder="Celebrate Qatar National Day with original beauty brands, delivered today." style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none; resize: vertical; font-family: inherit;"></textarea></label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Pop-up description (Arabic, optional)<textarea value="{{ prDescAr }}" onChange="{{ onPrDescAr }}" rows="2" maxlength="240" dir="rtl" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none; resize: vertical; font-family: inherit;"></textarea></label>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">
+              <span>Pop-up picture (optional — empty = MADZO logo panel). Upload one, or paste a link — Google Drive links work if the file is shared as "Anyone with the link".</span>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <input value="{{ prImg }}" onChange="{{ onPrImg }}" placeholder="https://… or a Google Drive link" aria-label="Pop-up picture link" style="flex: 1 1 260px; min-width: 0; background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;">
+                <label style="background: none; border: 1px solid #461610; color: #461610; border-radius: 999px; padding: 9px 16px; font-size: 13px; cursor: pointer; font-weight: 600; white-space: nowrap;" style-hover="background: #461610; color: #FDF9F4;">{{ prUpLabel }}<input type="file" accept="image/*" onChange="{{ onPrUpload }}" disabled="{{ prUploading }}" aria-label="Upload pop-up picture" style="display: none;"></label>
+                <sc-if value="{{ prHasImg }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onPrClearImg }}" style="background: none; border: none; color: #B3261E; font-size: 13px; cursor: pointer; text-decoration: underline;">Remove</button></sc-if>
+              </div>
+              <sc-if value="{{ prHasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ prImgPreview }}" alt="Pop-up picture preview" style="width: 160px; height: 110px; object-fit: cover; border-radius: 10px; background: #EADFCB; border: 1px solid #D8CCBC; display: block;"></sc-if>
+            </div>
+            <p style="color: #857D72; font-size: 12.5px; margin: 0; line-height: 1.5;">While on, the store shows a pop-up each time the page opens, the offer in the top bar, prices with the % taken off, and takes the % off the order total once the cart reaches the minimum. Below it, the cart shows how much more to add.</p>
+            <button onClick="{{ savePromo }}" style="background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer;">Save offer</button>
+            <sc-if value="{{ prMsg }}" hint-placeholder-val="{{ false }}"><p style="color: #1E8A4C; font-size: 13px; margin: 0; text-align: center;">{{ prMsg }}</p></sc-if>
+            <sc-if value="{{ prErr }}" hint-placeholder-val="{{ false }}"><p style="color: #C0392B; font-size: 13px; margin: 0; text-align: center;">{{ prErr }}</p></sc-if>
           </div>
           <div style="background: #F6EDDB; border: 1px solid #E0C9A2; border-radius: 14px; padding: 14px 18px; margin-top: 16px; color: #7A5F27; font-size: 13px; line-height: 1.6;">
             Password &amp; login are managed in the Supabase dashboard (Authentication → Users) — reset the owner password there.
@@ -2782,7 +2824,7 @@ class Component extends DCLogic {
       email: '', pin: '', loginError: false, loginErrorMsg: '',
       tab: 'home',
       savedMsg: false,
-      setWa: '', setIg: '', setErr: '', bd: null, imp: null, impBusy: false, impMsg: '', impFail: '',
+      setWa: '', setIg: '', setFb: '', setErr: '', bd: null, imp: null, impBusy: false, impMsg: '', impFail: '',
       showAddForm: false,
       newProd: { id: '', name: '', mainCat: 'cosmetics', cat: 'skincare', cat2: '', brand: '', desc: '', price: '', compare: '', stock: '', buyPrice: '', expiry: '', freeItem: false },
       newProdError: '',
@@ -4035,6 +4077,21 @@ class Component extends DCLogic {
     };
   }
 
+  // Offer pop-up picture: shrink, upload to storage, put the link in the form (saved with "Save offer").
+  async uploadPromoImage(file) {
+    this.setState({ prUploading: true, prErr: '', prMsg: '' });
+    try {
+      if (!/^image\//.test(file.type || '')) throw new Error('Please choose a picture file.');
+      const sb = window.getSupabase();
+      const img = await this.prepareBrandImage(file, 1200);
+      const path = 'site-promo-' + Date.now() + '.' + img.ext;
+      const { error: upErr } = await sb.storage.from('product-images').upload(path, img.blob, { upsert: true, contentType: img.type, cacheControl: '31536000' });
+      if (upErr) throw upErr;
+      const { data: pub } = sb.storage.from('product-images').getPublicUrl(path);
+      this.setState(s => ({ prUploading: false, pr: { ...(s.pr || {}), img: (pub && pub.publicUrl) || '' }, prMsg: 'Picture uploaded — press Save offer to publish it.' }));
+    } catch (e) { console.warn('Madzo admin: promo picture upload failed', e); this.setState({ prUploading: false, prErr: 'Picture upload failed: ' + (e.message || e) }); }
+  }
+
   async uploadSiteImage(key, file) {
     try {
       const sb = window.getSupabase();
@@ -4790,7 +4847,8 @@ class Component extends DCLogic {
       const sb = window.getSupabase();
       const { data, error } = await sb.from('settings').select('*').eq('id', 1).single();
       if (error) throw error;
-      this.setState({ setWa: (data && data.whatsapp) || '+974 3082 5852', setIg: (data && data.instagram) || '', showOthers: !!(data && data.show_others === true) });
+      this.setState({ setWa: (data && data.whatsapp) || '+974 3082 5852', setIg: (data && data.instagram) || '', setFb: data && data.facebook != null ? data.facebook : 'https://www.facebook.com/share/1VPs6CDxcZ/', showOthers: !!(data && data.show_others === true) });
+      this.setState({ pr: { on: !!(data && data.promo_enabled), name: (data && data.promo_name) || '', nameAr: (data && data.promo_name_ar) || '', pct: data && data.promo_percent != null ? String(data.promo_percent) : '', min: data && data.promo_min != null ? String(data.promo_min) : '', start: (data && data.promo_start) || '', end: (data && data.promo_end) || '', img: (data && data.promo_image) || '', desc: (data && data.promo_desc) || '', descAr: (data && data.promo_desc_ar) || '' } });
     } catch (e) { console.warn('Madzo admin: could not load settings', e); }
   }
 
@@ -7170,7 +7228,7 @@ class Component extends DCLogic {
       setWa: this.state.setWa,
       onSetWa: (e) => this.setState({ setWa: e.target.value, savedMsg: false }),
       savedMsg: this.state.savedMsg,
-      setIg: this.state.setIg, setErr: this.state.setErr,
+      setIg: this.state.setIg, setFb: this.state.setFb, setErr: this.state.setErr,
       exportProducts: () => this.exportProducts(),
       openBulkDisc: () => this.setState({ bd: { scope: 'all', type: 'percent', value: '', err: '', busy: false }, impMsg: '' }),
       closeBulkDisc: () => this.setState({ bd: null }),
@@ -7192,10 +7250,35 @@ class Component extends DCLogic {
       impErrs: this.state.imp ? this.state.imp.errs.slice(0, 40) : [], impFail: this.state.impFail,
       impDisabled: this.state.impBusy || !(this.state.imp && this.state.imp.items.length), impBtn: this.state.impBusy ? 'Importing…' : 'Import',
       cancelImport: () => this.setState({ imp: null, impFail: '' }), runImport: () => this.runImport(),
+      onSetFb: (e) => this.setState({ setFb: e.target.value, savedMsg: false, setErr: '' }),
       onSetIg: (e) => this.setState({ setIg: e.target.value, savedMsg: false, setErr: '' }),
+      ...(() => {
+        const pr = this.state.pr || {};
+        const setPr = (k, isBox) => (e) => { const v = isBox ? !!e.target.checked : e.target.value; this.setState(s => ({ pr: { ...(s.pr || {}), [k]: v }, prMsg: '', prErr: '' })); };
+        return {
+          prOn: !!pr.on, prName: pr.name || '', prNameAr: pr.nameAr || '', prPct: pr.pct || '', prMin: pr.min || '', prStart: pr.start || '', prEnd: pr.end || '', prImg: pr.img || '', prHasImg: !!String(pr.img || '').trim(), prImgPreview: window.madzoDirectImg(pr.img), prUploading: !!this.state.prUploading, prUpLabel: this.state.prUploading ? 'Uploading…' : '⭱ Upload picture', onPrUpload: (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) this.uploadPromoImage(f); }, onPrClearImg: () => this.setState(s => ({ pr: { ...(s.pr || {}), img: '' }, prMsg: '', prErr: '' })), prDesc: pr.desc || '', prDescAr: pr.descAr || '', onPrDesc: setPr('desc'), onPrDescAr: setPr('descAr'),
+          onPrOn: setPr('on', true), onPrName: setPr('name'), onPrNameAr: setPr('nameAr'), onPrPct: setPr('pct'), onPrMin: setPr('min'), onPrStart: setPr('start'), onPrEnd: setPr('end'), onPrImg: setPr('img'),
+          prMsg: this.state.prMsg || '', prErr: this.state.prErr || '',
+          savePromo: async () => {
+            const pct = Number(pr.pct), min = Number(pr.min);
+            if (pr.on && !(pct > 0 && pct < 100)) return this.setState({ prErr: 'Enter a discount between 1 and 99 %.' });
+            if (pr.on && !(min >= 0)) return this.setState({ prErr: 'Enter the minimum cart amount (0 for any order).' });
+            if (pr.start && pr.end && pr.end < pr.start) return this.setState({ prErr: 'The end date is before the start date.' });
+            const row = { promo_enabled: !!pr.on, promo_name: String(pr.name || '').trim() || null, promo_name_ar: String(pr.nameAr || '').trim() || null, promo_percent: pct > 0 ? pct : null, promo_min: pr.min === '' ? null : min, promo_start: pr.start || null, promo_end: pr.end || null, promo_image: window.madzoDirectImg(pr.img) || null, promo_desc: String(pr.desc || '').trim() || null, promo_desc_ar: String(pr.descAr || '').trim() || null };
+            const { error } = await window.getSupabase().from('settings').update(row).eq('id', 1);
+            if (error) return this.setState({ prErr: /promo/.test(error.message || '') ? 'Run madzo-update-31.sql in Supabase once, then save again.' : error.message });
+            this.setState({ prMsg: pr.on ? 'Offer saved — it shows on the store now (within its dates).' : 'Offer saved and switched off.', prErr: '' });
+          }
+        };
+      })(),
       saveSettings: async () => {
         const sb = window.getSupabase(), wa = this.state.setWa.trim(), ig = String(this.state.setIg || '').trim();
-        let r = await sb.from('settings').update({ whatsapp: wa, instagram: ig || null }).eq('id', 1);
+        const fb = String(this.state.setFb || '').trim();
+        let r = await sb.from('settings').update({ whatsapp: wa, instagram: ig || null, facebook: fb }).eq('id', 1);
+        if (r.error && /facebook/i.test(r.error.message || '')) {
+          r = await sb.from('settings').update({ whatsapp: wa, instagram: ig || null }).eq('id', 1);
+          if (!r.error) { this.setState({ savedMsg: false, setErr: 'WhatsApp and Instagram saved. To save Facebook, run madzo-update-32.sql in Supabase once, then save again.' }); return; }
+        }
         if (r.error && /instagram/i.test(r.error.message || '')) {
           await sb.from('settings').update({ whatsapp: wa }).eq('id', 1);
           this.setState({ savedMsg: false, setErr: 'WhatsApp saved. To save Instagram, run madzo-update-17.sql in Supabase once, then save again.' });

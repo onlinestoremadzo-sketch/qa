@@ -909,7 +909,9 @@ class Component extends DCLogic {
     return { ...p, nameEn: p.name, name: ar ? (p.nameAr || '') : p.name, desc: ar ? (p.descAr || '') : p.desc };
   }
   promoText(p, lang, fmt) {
-    return lang === 'ar' ? `${p.name ? p.name + ': ' : ''}خصم ${p.pct}% على الطلبات فوق ${fmt(p.min)}` : `${p.name ? p.name + ': ' : ''}${p.pct}% off on orders above ${fmt(p.min)}`;
+    const n = p.name ? p.name + ': ' : '';
+    if (!(p.min > 0)) return lang === 'ar' ? `${n}خصم ${p.pct}% على جميع الطلبات` : `${n}${p.pct}% off on all orders`;   // no minimum set
+    return lang === 'ar' ? `${n}خصم ${p.pct}% على الطلبات فوق ${fmt(p.min)}` : `${n}${p.pct}% off on orders above ${fmt(p.min)}`;
   }
   closePromoPopup() { this.setState({ promoPopup: false }); }
   // After adding to the cart: say how much more unlocks the offer, or that it is unlocked.

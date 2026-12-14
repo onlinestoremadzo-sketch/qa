@@ -2617,6 +2617,25 @@
               <p style="color: #C0392B; font-size: 13px; margin: 0; text-align: center;">{{ setErr }}</p>
             </sc-if>
           </div>
+          <h2 style="font-size: 16px; font-weight: 600; margin: 24px 0 10px;">Offer pop-up (National Day, New Year…)</h2>
+          <div style="background: #FDF9F4; border: 1px solid #E7DECF; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #2E2A26; cursor: pointer;">
+              <input type="checkbox" checked="{{ prOn }}" onChange="{{ onPrOn }}" style="width: 18px; height: 18px;"> Offer is on
+            </label>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Offer name (English)<input value="{{ prName }}" onChange="{{ onPrName }}" maxlength="40" placeholder="National Day offer" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Offer name (Arabic)<input value="{{ prNameAr }}" onChange="{{ onPrNameAr }}" maxlength="40" dir="rtl" placeholder="عرض اليوم الوطني" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Discount %<input value="{{ prPct }}" onChange="{{ onPrPct }}" type="number" min="1" max="90" placeholder="20" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Minimum cart (QAR)<input value="{{ prMin }}" onChange="{{ onPrMin }}" type="number" min="0" placeholder="200" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Starts<input value="{{ prStart }}" onChange="{{ onPrStart }}" type="date" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Ends<input value="{{ prEnd }}" onChange="{{ onPrEnd }}" type="date" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+            </div>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Pop-up picture link (optional — copy an image link from Images; empty = MADZO logo panel)<input value="{{ prImg }}" onChange="{{ onPrImg }}" placeholder="https://…" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 15px; outline: none;"></label>
+            <p style="color: #857D72; font-size: 12.5px; margin: 0; line-height: 1.5;">While on, the store shows a pop-up once per visit, the offer in the top bar, prices with the % taken off, and takes the % off the order total once the cart reaches the minimum. Below it, the cart shows how much more to add.</p>
+            <button onClick="{{ savePromo }}" style="background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer;">Save offer</button>
+            <sc-if value="{{ prMsg }}" hint-placeholder-val="{{ false }}"><p style="color: #1E8A4C; font-size: 13px; margin: 0; text-align: center;">{{ prMsg }}</p></sc-if>
+            <sc-if value="{{ prErr }}" hint-placeholder-val="{{ false }}"><p style="color: #C0392B; font-size: 13px; margin: 0; text-align: center;">{{ prErr }}</p></sc-if>
+          </div>
           <div style="background: #F6EDDB; border: 1px solid #E0C9A2; border-radius: 14px; padding: 14px 18px; margin-top: 16px; color: #7A5F27; font-size: 13px; line-height: 1.6;">
             Password &amp; login are managed in the Supabase dashboard (Authentication → Users) — reset the owner password there.
           </div>
@@ -4791,6 +4810,7 @@ class Component extends DCLogic {
       const { data, error } = await sb.from('settings').select('*').eq('id', 1).single();
       if (error) throw error;
       this.setState({ setWa: (data && data.whatsapp) || '+974 3082 5852', setIg: (data && data.instagram) || '', showOthers: !!(data && data.show_others === true) });
+      this.setState({ pr: { on: !!(data && data.promo_enabled), name: (data && data.promo_name) || '', nameAr: (data && data.promo_name_ar) || '', pct: data && data.promo_percent != null ? String(data.promo_percent) : '', min: data && data.promo_min != null ? String(data.promo_min) : '', start: (data && data.promo_start) || '', end: (data && data.promo_end) || '', img: (data && data.promo_image) || '' } });
     } catch (e) { console.warn('Madzo admin: could not load settings', e); }
   }
 
@@ -7193,6 +7213,25 @@ class Component extends DCLogic {
       impDisabled: this.state.impBusy || !(this.state.imp && this.state.imp.items.length), impBtn: this.state.impBusy ? 'Importing…' : 'Import',
       cancelImport: () => this.setState({ imp: null, impFail: '' }), runImport: () => this.runImport(),
       onSetIg: (e) => this.setState({ setIg: e.target.value, savedMsg: false, setErr: '' }),
+      ...(() => {
+        const pr = this.state.pr || {};
+        const setPr = (k, isBox) => (e) => { const v = isBox ? !!e.target.checked : e.target.value; this.setState(s => ({ pr: { ...(s.pr || {}), [k]: v }, prMsg: '', prErr: '' })); };
+        return {
+          prOn: !!pr.on, prName: pr.name || '', prNameAr: pr.nameAr || '', prPct: pr.pct || '', prMin: pr.min || '', prStart: pr.start || '', prEnd: pr.end || '', prImg: pr.img || '',
+          onPrOn: setPr('on', true), onPrName: setPr('name'), onPrNameAr: setPr('nameAr'), onPrPct: setPr('pct'), onPrMin: setPr('min'), onPrStart: setPr('start'), onPrEnd: setPr('end'), onPrImg: setPr('img'),
+          prMsg: this.state.prMsg || '', prErr: this.state.prErr || '',
+          savePromo: async () => {
+            const pct = Number(pr.pct), min = Number(pr.min);
+            if (pr.on && !(pct > 0 && pct < 100)) return this.setState({ prErr: 'Enter a discount between 1 and 99 %.' });
+            if (pr.on && !(min >= 0)) return this.setState({ prErr: 'Enter the minimum cart amount (0 for any order).' });
+            if (pr.start && pr.end && pr.end < pr.start) return this.setState({ prErr: 'The end date is before the start date.' });
+            const row = { promo_enabled: !!pr.on, promo_name: String(pr.name || '').trim() || null, promo_name_ar: String(pr.nameAr || '').trim() || null, promo_percent: pct > 0 ? pct : null, promo_min: pr.min === '' ? null : min, promo_start: pr.start || null, promo_end: pr.end || null, promo_image: String(pr.img || '').trim() || null };
+            const { error } = await window.getSupabase().from('settings').update(row).eq('id', 1);
+            if (error) return this.setState({ prErr: /promo/.test(error.message || '') ? 'Run madzo-update-31.sql in Supabase once, then save again.' : error.message });
+            this.setState({ prMsg: pr.on ? 'Offer saved — it shows on the store now (within its dates).' : 'Offer saved and switched off.', prErr: '' });
+          }
+        };
+      })(),
       saveSettings: async () => {
         const sb = window.getSupabase(), wa = this.state.setWa.trim(), ig = String(this.state.setIg || '').trim();
         let r = await sb.from('settings').update({ whatsapp: wa, instagram: ig || null }).eq('id', 1);

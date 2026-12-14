@@ -32,15 +32,24 @@
   <script src="offline-sync.js"></script>
   <script src="supabase-config.js"></script>
   <style>
-    /* top announcement bar: two messages take turns in the same spot, so the bar never jumps */
-    .madzo-announce { display: grid; align-items: center; justify-items: center; background: #E9D9CE; color: #7A5049; text-align: center; padding: 9px 16px; font-size: 12.5px; line-height: 1.45; letter-spacing: .3px; min-height: 20px; }
-    .madzo-announce-msg { grid-area: 1 / 1; max-width: 720px; animation: madzoAnnounce 10s infinite; }
-    .madzo-announce-msg + .madzo-announce-msg { animation-delay: -5s; }
-    @keyframes madzoAnnounce { 0%, 44% { opacity: 1; visibility: visible; } 50%, 94% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; } }
-    @media (max-width: 600px) { .madzo-announce { font-size: 12px; padding: 8px 12px; letter-spacing: 0; } }
-    @media (max-width: 440px) { .madzo-announce { font-size: 11.2px; } }
-    @media (max-width: 370px) { .madzo-announce { font-size: 10.4px; } }
-    @media (prefers-reduced-motion: reduce) { .madzo-announce-msg { grid-area: auto; animation: none; } }
+    /* top announcement bar: one continuous running line (the text is written twice so the loop has no gap) */
+    .madzo-ticker { background: #E9C46A; color: #3A120C; overflow: hidden; white-space: nowrap; padding: 10px 0; font-size: 14px; font-weight: 500; letter-spacing: .3px; border-bottom: 1px solid #C9A04A; font-weight: 600; }
+    .madzo-ticker-track { display: inline-flex; align-items: center; gap: 22px; padding-inline-start: 22px; animation: madzoTicker 34s linear infinite; }
+    .madzo-ticker:hover .madzo-ticker-track { animation-play-state: paused; }
+    .madzo-ticker-dot { color: #8A3A2A; font-size: 12px; }
+    .madzo-ticker-hot { color: #B3261E; font-weight: 700; }
+    [dir=rtl] .madzo-ticker-track { animation-name: madzoTickerRtl; }
+    @keyframes madzoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @keyframes madzoTickerRtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+    @media (max-width: 600px) { .madzo-ticker { font-size: 13px; padding: 9px 0; } .madzo-ticker-track { animation-duration: 26s; } }
+    @media (prefers-reduced-motion: reduce) { .madzo-ticker { white-space: normal; text-align: center; padding: 9px 14px; } .madzo-ticker-track { animation: none; display: block; padding: 0; } .madzo-ticker-track [aria-hidden=true] { display: none; } }
+    /* offer pop-up and cart reminder */
+    .madzo-promo-bg { position: fixed; inset: 0; z-index: 9000; background: rgba(40, 18, 14, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .madzo-promo { position: relative; background: #FDF9F4; border-radius: 18px; overflow: hidden; width: min(720px, 100%); display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+    .madzo-promo-img { background: #461610 center / cover no-repeat; min-height: 260px; display: flex; align-items: center; justify-content: center; color: #FDF9F4; font-family: Marcellus, serif; font-size: 34px; letter-spacing: 6px; }
+    .madzo-promo-body { padding: 30px 28px; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+    @media (max-width: 600px) { .madzo-promo { grid-template-columns: 1fr; } .madzo-promo-img { min-height: 150px; font-size: 28px; } .madzo-promo-body { padding: 22px 20px; } }
+    .madzo-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 8000; background: #461610; color: #FDF9F4; padding: 12px 18px; border-radius: 14px; font-size: 13.5px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: calc(100% - 32px); text-align: center; }
     html, body { margin: 0; padding: 0; background: #F1ECE2; }
     * { box-sizing: border-box; }
     input, textarea, select, button { font-family: inherit; }
@@ -114,9 +123,31 @@
 
   <!-- Announcement bar -->
   <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}">
-    <div class="madzo-announce" role="region" aria-label="Store announcements">
-      <span class="madzo-announce-msg">{{ t.announce }}</span>
-      <span class="madzo-announce-msg">{{ t.announce2 }}</span>
+    <sc-if value="{{ showPromoPopup }}" hint-placeholder-val="{{ false }}">
+      <div class="madzo-promo-bg" onClick="{{ promoClose }}">
+        <div class="madzo-promo" role="dialog" aria-label="{{ promoPopupTitle }}" onClick="{{ stopClick }}">
+          <button onClick="{{ promoClose }}" aria-label="Close" style="position: absolute; top: 10px; inset-inline-end: 12px; z-index: 2; background: rgba(253,249,244,.9); border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; cursor: pointer; color: #461610;">×</button>
+          <sc-if value="{{ promoPopupHasImg }}" hint-placeholder-val="{{ false }}"><div class="madzo-promo-img" style="{{ promoPopupImg }}"></div></sc-if>
+          <sc-if value="{{ promoPopupNoImg }}" hint-placeholder-val="{{ true }}"><div class="madzo-promo-img">MADZO</div></sc-if>
+          <div class="madzo-promo-body">
+            <span style="color: #9A3D2E; font-weight: 700; font-size: 14px; letter-spacing: .5px;">{{ promoPopupTitle }}</span>
+            <span style="font-family: Marcellus, serif; font-size: 38px; color: #2E2A26; line-height: 1.1;">{{ promoPopupBig }}</span>
+            <span style="color: #6E5A52; font-size: 14.5px; line-height: 1.5;">{{ promoPopupSub }}</span>
+            <button onClick="{{ promoShopNow }}" style="margin-top: 8px; align-self: flex-start; background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 13px 30px; font-size: 15px; font-weight: 600; cursor: pointer;">{{ t.shopNow }}</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasPromoToast }}" hint-placeholder-val="{{ false }}"><div class="madzo-toast" role="status">{{ promoToast }}</div></sc-if>
+    <div class="madzo-ticker" role="region" aria-label="Store announcements">
+      <div class="madzo-ticker-track">
+        <span class="madzo-ticker-item">{{ t.announce }}</span><span class="madzo-ticker-dot">✦</span>
+        <span class="madzo-ticker-item">{{ t.announce2 }}</span><span class="madzo-ticker-dot">✦</span>
+        <sc-if value="{{ promoActive }}" hint-placeholder-val="{{ false }}"><span class="madzo-ticker-item madzo-ticker-hot">{{ promoTicker }}</span><span class="madzo-ticker-dot">✦</span></sc-if>
+        <span class="madzo-ticker-item" aria-hidden="true">{{ t.announce }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span>
+        <span class="madzo-ticker-item" aria-hidden="true">{{ t.announce2 }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span>
+        <sc-if value="{{ promoActive }}" hint-placeholder-val="{{ false }}"><span class="madzo-ticker-item madzo-ticker-hot" aria-hidden="true">{{ promoTicker }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span></sc-if>
+      </div>
     </div>
   </sc-if>
 
@@ -346,6 +377,9 @@
                   <sc-if value="{{ item.hasCompare }}" hint-placeholder-val="{{ false }}">
                     <span style="font-size: 13px; color: #9B9184; text-decoration: line-through;">{{ item.compareLabel }}</span>
                   </sc-if>
+                  <sc-if value="{{ item.hasPromoNote }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 11px; color: #9A6E12; flex-basis: 100%;">{{ item.promoNote }}</span>
+                  </sc-if>
                 </span>
                 <sc-if value="{{ item.notInCart }}" hint-placeholder-val="{{ true }}">
                   <button onClick="{{ item.add }}" aria-label="Add to cart" style="background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 50%; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none;" style-hover="background: #461610; border-color: #461610;">
@@ -399,7 +433,13 @@
         </div>
         <div style="margin-top: 20px; background: #FAF6EE; border: 1px solid #E7DECF; border-radius: 18px; padding: 18px 22px; display: flex; flex-direction: column; gap: 9px;">
           <div style="display: flex; justify-content: space-between; color: #857D72; font-size: 14px;"><span>{{ t.subtotal }}</span><span>{{ subtotalLabel }}</span></div>
-          <div style="display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; border-top: 1px solid #E2D7C4; padding-top: 11px;"><span>{{ t.total }}</span><span>{{ subtotalLabel }}</span></div>
+          <sc-if value="{{ promoApplied }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; justify-content: space-between; color: #1E8A4C; font-size: 14px; font-weight: 600;"><span>{{ promoDiscName }}</span><span>{{ promoDiscLabel }}</span></div>
+          </sc-if>
+          <sc-if value="{{ promoShort }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #FFF4DC; border: 1px solid #EBCB85; color: #7A5418; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; font-weight: 600; text-align: center;">🎁 {{ promoShortText }}</div>
+          </sc-if>
+          <div style="display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; border-top: 1px solid #E2D7C4; padding-top: 11px;"><span>{{ t.total }}</span><span>{{ totalLabel }}</span></div>
           <button onClick="{{ goCheckout }}" style="margin-top: 8px; background: {{ headerBg }}; color: #FDF9F4; border: none; border-radius: 999px; padding: 14px; font-size: 15px; font-weight: 500; cursor: pointer;" style-hover="background: {{ headerBgDark }};">{{ t.toCheckout }}</button>
           <p style="color: #857D72; font-size: 12px; text-align: center; margin: 2px 0 0;">{{ t.codNote }}</p>
         </div>
@@ -439,7 +479,13 @@
               <span>{{ line.qtyName }}</span><span style="color: #2E2A26;">{{ line.totalLabel }}</span>
             </div>
           </sc-for>
-          <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; border-top: 1px solid #E2D7C4; padding-top: 10px;"><span>{{ t.total }}</span><span>{{ subtotalLabel }}</span></div>
+          <sc-if value="{{ promoApplied }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; justify-content: space-between; color: #1E8A4C; font-size: 13.5px; font-weight: 600;"><span>{{ promoDiscName }}</span><span>{{ promoDiscLabel }}</span></div>
+          </sc-if>
+          <sc-if value="{{ promoShort }}" hint-placeholder-val="{{ false }}">
+            <div style="background: #FFF4DC; border: 1px solid #EBCB85; color: #7A5418; border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 600; text-align: center;">🎁 {{ promoShortText }}</div>
+          </sc-if>
+          <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; border-top: 1px solid #E2D7C4; padding-top: 10px;"><span>{{ t.total }}</span><span>{{ totalLabel }}</span></div>
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <div style="font-size: 13px; color: #857D72;">{{ t.payMethod }}</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -550,6 +596,9 @@
             <span style="font-size: 20px; font-weight: 700; color: {{ d.priceColor }};">{{ d.priceLabel }}</span>
             <sc-if value="{{ d.hasCompare }}" hint-placeholder-val="{{ false }}">
               <span style="font-size: 14px; color: #9B9184; text-decoration: line-through;">{{ d.compareLabel }}</span>
+            </sc-if>
+            <sc-if value="{{ d.hasPromoNote }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 12px; color: #9A6E12;">{{ d.promoNote }}</span>
               <span style="background: #E0242B; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px;">{{ d.discLabel }}</span>
             </sc-if>
           </div>
@@ -825,7 +874,39 @@ class Component extends DCLogic {
       if (data && data.whatsapp) this.setState({ waFromDb: data.whatsapp });
       this.setState({ igFromDb: String((data && data.instagram) || '').trim() });
       this.setState({ showOthers: !!(data && data.show_others === true) });
+      this.setState({ promoCfg: data && data.promo_enabled ? { name: data.promo_name || '', nameAr: data.promo_name_ar || '', pct: Number(data.promo_percent) || 0, min: Number(data.promo_min) || 0, start: data.promo_start || '', end: data.promo_end || '', img: data.promo_image || '' } : null }, () => {
+        let seen = false; try { seen = !!sessionStorage.getItem('madzoPromoSeen'); } catch (e) {}
+        if (this.activePromo() && !seen) setTimeout(() => this.setState({ promoPopup: true }), 1200);
+      });
     } catch (e) { console.warn('Madzo: could not load settings from Supabase', e); }
+  }
+
+  // The offer counts only while enabled, with a % above 0, and today inside its dates (Qatar time).
+  activePromo() {
+    const p = this.state.promoCfg; if (!p || !(p.pct > 0) || p.pct >= 100) return null;
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Qatar' });
+    if (p.start && today < p.start) return null;
+    if (p.end && today > p.end) return null;
+    return { ...p, name: this.state.lang === 'ar' && p.nameAr ? p.nameAr : p.name };
+  }
+  promoText(p, lang, fmt) {
+    return lang === 'ar' ? `${p.name ? p.name + ': ' : ''}خصم ${p.pct}% على الطلبات فوق ${fmt(p.min)}` : `${p.name ? p.name + ': ' : ''}${p.pct}% off on orders above ${fmt(p.min)}`;
+  }
+  closePromoPopup() { try { sessionStorage.setItem('madzoPromoSeen', '1'); } catch (e) {} this.setState({ promoPopup: false }); }
+  // After adding to the cart: say how much more unlocks the offer, or that it is unlocked.
+  promoNudge() {
+    setTimeout(() => {
+      const p = this.activePromo(); if (!p) return;
+      const lang = this.state.lang, fmt = (n) => lang === 'ar' ? `${n} ر.ق` : `${n} QAR`;
+      const sub = this.products().reduce((a, x) => a + x.price * (this.state.cart[x.sku] || 0), 0);
+      const short = Math.ceil((p.min - sub) * 100) / 100;
+      const msg = short > 0
+        ? (lang === 'ar' ? `أضف ${fmt(short)} للحصول على خصم ${p.pct}%` : `Add ${fmt(short)} more to get ${p.pct}% off${p.name ? ' — ' + p.name : ''}`)
+        : (lang === 'ar' ? `🎉 تم تفعيل خصم ${p.pct}% على طلبك` : `🎉 ${p.pct}% off unlocked on your order`);
+      clearTimeout(this._toastT);
+      this.setState({ promoToast: msg });
+      this._toastT = setTimeout(() => this.setState({ promoToast: '' }), 3500);
+    }, 0);
   }
 
   persist() {
@@ -840,7 +921,7 @@ class Component extends DCLogic {
     return {
       en: {
         announce: 'Premium cosmetics · Delivery across Qatar · Cash on Delivery',
-        announce2: 'Place your orders by 9:00 PM for same-day delivery across Qatar!',
+        announce2: 'Place your orders by 9:00 PM for same-day delivery across Qatar!', shopNow: 'Shop now',
         navHome: 'Home', navShop: 'Shop all', navAbout: 'About us',
         newlyLaunched: 'Newly launched', others: 'Others', catSkincare: 'Skin Care', catHaircare: 'Hair Care', catMakeup: 'Makeup', catAccessories: 'Accessories',
         ourBrands: 'Our Brands', brandPrev: 'Previous brands', brandNext: 'Next brands', allCategories: 'All categories', viewAll: 'Shop all', noSubs: 'No subcategories yet.', chev: '›',
@@ -888,7 +969,7 @@ class Component extends DCLogic {
       },
       ar: {
         announce: 'مستحضرات تجميل فاخرة · توصيل لجميع مناطق قطر · الدفع عند الاستلام',
-        announce2: 'اطلب قبل الساعة 9:00 مساءً للتوصيل في نفس اليوم إلى جميع مناطق قطر!',
+        announce2: 'اطلب قبل الساعة 9:00 مساءً للتوصيل في نفس اليوم إلى جميع مناطق قطر!', shopNow: 'تسوّق الآن',
         navHome: 'الرئيسية', navShop: 'تسوق الكل', navAbout: 'من نحن',
         newlyLaunched: 'وصل حديثاً', others: 'أخرى', catSkincare: 'العناية بالبشرة', catHaircare: 'العناية بالشعر', catMakeup: 'المكياج', catAccessories: 'الإكسسوارات',
         ourBrands: 'علاماتنا التجارية', brandPrev: 'العلامات السابقة', brandNext: 'العلامات التالية', allCategories: 'كل الفئات', viewAll: 'تسوق كل', noSubs: 'لا توجد فئات فرعية بعد.', chev: '‹',
@@ -981,6 +1062,7 @@ class Component extends DCLogic {
       `📞 Phone: ${order.phone}`,
       `💳 Payment: ${({ cash: 'Cash', card: 'Card', fawran: 'Fawran' })[order.payMethod] || 'Cash'}`, '',
       items, '',
+      ...(order.promoDisc ? [`Subtotal: ${order.subtotal} QAR`, `Offer (${order.promoName}): -${order.promoDisc} QAR`] : []),
       `*Total: ${order.total} QAR*`, '',
       `📍 Address: ${order.zone}${order.zone && order.address ? ' — ' : ''}${order.address}`,
       order.notes ? `📝 Notes: ${order.notes}` : ''
@@ -1011,6 +1093,10 @@ class Component extends DCLogic {
     ];
     const catEmoji = (name) => { const n = String(name || '').toLowerCase(); for (let i = 0; i < EMOJI_RULES.length; i++) if (EMOJI_RULES[i][0].test(n)) return EMOJI_RULES[i][1]; return '✨'; };
 
+    // Offer (set in Admin → Settings): shown prices drop by the offer %, and the cart takes it off once the cart reaches the minimum.
+    const promo = this.activePromo();
+    const isOos = (p) => !!p.oos || (p.stock !== null && p.stock !== undefined && p.stock !== '' && Number(p.stock) <= 0);
+    const promoPrice = (n) => promo ? Math.round(Number(n) * (100 - promo.pct)) / 100 : Number(n);
     const decorate = (p) => {
       const qty = cart[p.sku] || 0;
       return {
@@ -1021,17 +1107,22 @@ class Component extends DCLogic {
         desc: lang === 'ar' ? (p.descAr || p.desc) : p.desc,
         hasDesc: !!(lang === 'ar' ? (p.descAr || p.desc) : p.desc),
         openDetail: () => { this.trackView(p.sku); this.setState({ detail: p.sku }); },
-        priceLabel: fmt(p.price),
-        hasCompare: Number(p.compare) > Number(p.price) && Number(p.price) > 0,
-        compareLabel: Number(p.compare) > Number(p.price) ? fmt(p.compare) : '',
-        discLabel: Number(p.compare) > Number(p.price) ? '-' + Math.round((1 - Number(p.price) / Number(p.compare)) * 100) + '%' : '',
-        priceColor: (Number(p.compare) > Number(p.price) && Number(p.price) > 0) ? '#E0242B' : '#2E2A26',
-        // stock numbers are not shown to shoppers; 'Out of stock' appears only when marked in the admin
-        oos: !!p.oos, notOos: !p.oos,
+        ...(() => {
+          const was = Math.max(Number(p.compare) || 0, Number(p.price) || 0), now = promoPrice(p.price);
+          const off = was > now && now > 0;
+          return {
+            priceLabel: fmt(now), hasCompare: off, compareLabel: off ? fmt(was) : '',
+            discLabel: off ? (promo ? promo.pct + '% ' + (lang === 'ar' ? 'خصم' : 'off') : '-' + Math.round((1 - now / was) * 100) + '%') : '',
+            priceColor: off ? '#E0242B' : '#2E2A26',
+            promoNote: promo && off ? (lang === 'ar' ? 'للطلبات فوق ' : 'on orders over ') + fmt(promo.min) : '', hasPromoNote: !!(promo && off)
+          };
+        })(),
+        // 'Out of stock' when marked in the admin, or when the stock count is 0 or less (stock numbers themselves are never shown)
+        oos: isOos(p), notOos: !isOos(p),
         lowStock: false,
         lowStockLabel: '',
         qty, inCart: qty > 0, notInCart: qty === 0,
-        add: () => this.setCart(c => { if (!p.oos) c[p.sku] = (c[p.sku] || 0) + 1; return c; }),
+        add: () => { if (isOos(p)) return; this.setCart(c => { c[p.sku] = (c[p.sku] || 0) + 1; return c; }); this.promoNudge(); },
         dec: () => this.setCart(c => { if (c[p.sku] > 1) c[p.sku] -= 1; else delete c[p.sku]; return c; })
       };
     };
@@ -1056,6 +1147,10 @@ class Component extends DCLogic {
     });
     const cartCount = Object.values(cart).reduce((a, b) => a + b, 0);
     const subtotal = all.reduce((sum, p) => sum + p.price * (cart[p.sku] || 0), 0);
+    const promoOn = !!promo && subtotal >= promo.min && subtotal > 0;
+    const promoDisc = promoOn ? Math.round(subtotal * promo.pct) / 100 : 0;
+    const grandTotal = Math.round((subtotal - promoDisc) * 100) / 100;
+    const promoShort = promo && subtotal > 0 && !promoOn ? Math.ceil((promo.min - subtotal) * 100) / 100 : 0;
 
     const s = this.state.screen;
     const order = this.state.order;
@@ -1204,7 +1299,21 @@ class Component extends DCLogic {
 
       shopList, cartItems, cartCount,
       hasCart: cartCount > 0, cartEmpty: cartCount === 0,
-      subtotalLabel: fmt(subtotal),
+      subtotalLabel: fmt(subtotal), totalLabel: fmt(grandTotal),
+      promoActive: !!promo, promoTicker: promo ? this.promoText(promo, lang, fmt) : '',
+      promoApplied: promoOn, promoDiscLabel: '−' + fmt(promoDisc),
+      promoDiscName: promo ? (promo.name || (lang === 'ar' ? 'العرض' : 'Offer')) + ' ' + promo.pct + '%' : '',
+      promoShort: promoShort > 0,
+      promoShortText: promo ? (lang === 'ar' ? `أضف ${fmt(promoShort)} للحصول على خصم ${promo.pct}% (${promo.name || 'العرض'})` : `Add ${fmt(promoShort)} more to get ${promo.pct}% off — ${promo.name || 'our offer'}`) : '',
+      showPromoPopup: !!promo && this.state.promoPopup,
+      promoPopupTitle: promo ? (promo.name || (lang === 'ar' ? 'عرض خاص' : 'Special offer')) : '',
+      promoPopupBig: promo ? (lang === 'ar' ? `خصم ${promo.pct}%` : `Get ${promo.pct}% off`) : '',
+      promoPopupSub: promo ? (lang === 'ar' ? `على الطلبات فوق ${fmt(promo.min)}. يُطبّق الخصم تلقائياً في السلة.` : `On orders above ${fmt(promo.min)}. The discount is applied automatically in your cart.`) : '',
+      promoPopupImg: promo && promo.img ? `background-image: url('${String(promo.img).replace(/'/g, '%27')}')` : '',
+      promoPopupHasImg: !!(promo && promo.img), promoPopupNoImg: !(promo && promo.img),
+      promoShopNow: () => { this.closePromoPopup(); this.setState({ screen: 'shop', filter: 'all', detail: null, menuOpen: false, searchOpen: false, megaOpen: false, query: '' }); window.scrollTo(0, 0); },
+      promoClose: () => this.closePromoPopup(),
+      promoToast: this.state.promoToast || '', hasPromoToast: !!this.state.promoToast,
 
       form: this.state.form,
       onName: setForm('name'), onPhone: setForm('phone'), onZone: setForm('zone'), onAddress: setForm('address'), onNotes: setForm('notes'),
@@ -1228,7 +1337,7 @@ class Component extends DCLogic {
           id: orderId,
           ts: Date.now(),
           lines: cartItems.map(l => ({ sku: l.sku, brand: l.brand || '', qty: l.qty, name: l.name, nameEn: l.nameEn, unit: l.unitNum, total: l.lineTotalNum })),
-          total: subtotal,
+          total: grandTotal, subtotal, promoDisc, promoName: promoOn ? promo.name + ' ' + promo.pct + '%' : '',
           name: f.name.trim(), phone: f.phone.trim(), zone: f.zone.trim(), address: f.address.trim(), notes: f.notes.trim(),
           payMethod: this.state.payMethod || 'cash'
         };
@@ -1237,14 +1346,17 @@ class Component extends DCLogic {
             id: newOrder.id, customer_name: newOrder.name, phone: newOrder.phone,
             zone: newOrder.zone, address: newOrder.address, notes: newOrder.notes,
             lines: newOrder.lines, total: newOrder.total, status: 'new', source: 'storefront', payment_status: 'pending',
-            payment_method: newOrder.payMethod
+            payment_method: newOrder.payMethod,
+            ...(promoOn ? { discount: promoDisc, discount_type: 'percent', discount_value: promo.pct, notes: ['Offer: ' + (promo.name || 'Promo') + ' ' + promo.pct + '% off', newOrder.notes].filter(Boolean).join(' · ') } : {})
           };
           let ins = null, tries = 0, withPm = true;
           while (true) {
-            const row = withPm ? orderRow : (({ payment_method, ...plain }) => plain)(orderRow);
+            let row = withPm ? orderRow : (({ payment_method, ...plain }) => plain)(orderRow);
             ins = await sb.from('orders').insert(row);
             // An order must never be lost: if the database hasn't got the payment_method column yet, save it without.
             if (ins.error && withPm && /payment_method/.test(ins.error.message || '')) { withPm = false; continue; }
+            // never lose an order over the discount columns: keep the discount in the notes instead
+            if (ins.error && /discount/.test(ins.error.message || '') && orderRow.discount != null) { delete orderRow.discount; delete orderRow.discount_type; delete orderRow.discount_value; continue; }
             // That order number is already taken (e.g. an order added by hand in the admin): take the next free number.
             if (ins.error && (ins.error.code === '23505' || /duplicate key/i.test(ins.error.message || '')) && tries < 10) {
               tries++;

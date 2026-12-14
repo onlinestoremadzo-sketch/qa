@@ -57,10 +57,12 @@
     .madzo-promo-bg { position: fixed; inset: 0; z-index: 9000; background: rgba(40, 18, 14, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
     .madzo-promo { position: relative; background: #FDF9F4; border-radius: 22px; overflow: hidden; width: min(840px, 100%); min-height: min(440px, 76vh); max-height: 90vh; display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
     .madzo-promo-img { background: #461610 center / cover no-repeat; min-height: 280px; display: flex; align-items: center; justify-content: center; color: #FDF9F4; font-family: Marcellus, serif; font-size: 40px; letter-spacing: 7px; }
+    .madzo-promo-img--pic { position: relative; background: #461610; }
+    .madzo-promo-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
     .madzo-promo-rule { display: block; width: 44px; height: 2px; border-radius: 2px; background: #C9A27E; margin: 2px 0; }
     .madzo-promo-desc { margin: 0; max-width: 36ch; color: #7A6A62; font-size: 14.5px; line-height: 1.5; font-weight: 400; white-space: pre-line; }
     .madzo-promo-body { padding: 36px 34px; display: flex; flex-direction: column; gap: 6px; justify-content: center; overflow-y: auto; }
-    @media (max-width: 700px) { .madzo-promo-desc { font-size: 14px; line-height: 1.45; } .madzo-promo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 0; } .madzo-promo-img { min-height: 30vh; font-size: 32px; } .madzo-promo-body { padding: 24px 22px 26px; } }
+    @media (max-width: 700px) { .madzo-promo-desc { font-size: 14px; line-height: 1.45; } .madzo-promo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 0; } .madzo-promo-img { min-height: 30vh; font-size: 32px; } .madzo-promo-img--pic { min-height: 0; } .madzo-promo-pic { position: static; height: auto; max-height: 46vh; } .madzo-promo-body { padding: 24px 22px 26px; } }
     .madzo-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 8000; background: #461610; color: #FDF9F4; padding: 12px 18px; border-radius: 14px; font-size: 13.5px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: calc(100% - 32px); text-align: center; }
     html, body { margin: 0; padding: 0; background: #F1ECE2; }
     * { box-sizing: border-box; }
@@ -139,7 +141,7 @@
       <div class="madzo-promo-bg" onClick="{{ promoClose }}">
         <div class="madzo-promo" role="dialog" aria-label="{{ promoPopupTitle }}" onClick="{{ stopClick }}">
           <button onClick="{{ promoClose }}" aria-label="Close" style="position: absolute; top: 10px; inset-inline-end: 12px; z-index: 2; background: rgba(253,249,244,.9); border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; cursor: pointer; color: #461610;">×</button>
-          <sc-if value="{{ promoPopupHasImg }}" hint-placeholder-val="{{ false }}"><div class="madzo-promo-img" style="{{ promoPopupImg }}"></div></sc-if>
+          <sc-if value="{{ promoPopupHasImg }}" hint-placeholder-val="{{ false }}"><div class="madzo-promo-img madzo-promo-img--pic"><img class="madzo-promo-pic" src="{{ promoPopupImgUrl }}" alt=""></div></sc-if>
           <sc-if value="{{ promoPopupNoImg }}" hint-placeholder-val="{{ true }}"><div class="madzo-promo-img">MADZO</div></sc-if>
           <div class="madzo-promo-body">
             <span style="color: #9A3D2E; font-weight: 700; font-size: 16px; letter-spacing: .5px;">{{ promoPopupTitle }}</span>
@@ -1342,6 +1344,7 @@ class Component extends DCLogic {
       promoPopupBig: promo ? (lang === 'ar' ? `خصم ${promo.pct}%` : `Get ${promo.pct}% off`) : '',
       promoPopupDesc: promo ? promo.desc : '', promoPopupHasDesc: !!(promo && promo.desc),
       promoPopupImg: promo && promo.img ? `background-image: url('${String(window.madzoDirectImg(promo.img)).replace(/'/g, '%27')}')` : '',
+      promoPopupImgUrl: promo && promo.img ? window.madzoDirectImg(promo.img) : '',
       promoPopupHasImg: !!(promo && promo.img), promoPopupNoImg: !(promo && promo.img),
       promoShopNow: () => { this.closePromoPopup(); this.setState({ screen: 'shop', filter: 'all', detail: null, menuOpen: false, searchOpen: false, megaOpen: false, query: '' }); window.scrollTo(0, 0); },
       promoClose: () => this.closePromoPopup(),

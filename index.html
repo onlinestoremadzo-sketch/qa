@@ -57,10 +57,10 @@
     .madzo-promo-bg { position: fixed; inset: 0; z-index: 9000; background: rgba(40, 18, 14, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
     .madzo-promo { position: relative; background: #FDF9F4; border-radius: 22px; overflow: hidden; width: min(840px, 100%); min-height: min(440px, 76vh); max-height: 90vh; display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
     .madzo-promo-img { background: #461610 center / cover no-repeat; min-height: 280px; display: flex; align-items: center; justify-content: center; color: #FDF9F4; font-family: Marcellus, serif; font-size: 40px; letter-spacing: 7px; }
-    .madzo-promo-rule { display: block; width: 44px; height: 2px; border-radius: 2px; background: #C9A27E; margin: 4px 0 2px; }
-    .madzo-promo-desc { margin: 0; max-width: 36ch; color: #7A6A62; font-size: 14.5px; line-height: 1.75; font-weight: 400; white-space: pre-line; }
-    .madzo-promo-body { padding: 36px 34px; display: flex; flex-direction: column; gap: 12px; justify-content: center; overflow-y: auto; }
-    @media (max-width: 700px) { .madzo-promo-desc { font-size: 14px; line-height: 1.65; } .madzo-promo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 0; } .madzo-promo-img { min-height: 30vh; font-size: 32px; } .madzo-promo-body { padding: 24px 22px 26px; } }
+    .madzo-promo-rule { display: block; width: 44px; height: 2px; border-radius: 2px; background: #C9A27E; margin: 2px 0; }
+    .madzo-promo-desc { margin: 0; max-width: 36ch; color: #7A6A62; font-size: 14.5px; line-height: 1.5; font-weight: 400; white-space: pre-line; }
+    .madzo-promo-body { padding: 36px 34px; display: flex; flex-direction: column; gap: 6px; justify-content: center; overflow-y: auto; }
+    @media (max-width: 700px) { .madzo-promo-desc { font-size: 14px; line-height: 1.45; } .madzo-promo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 0; } .madzo-promo-img { min-height: 30vh; font-size: 32px; } .madzo-promo-body { padding: 24px 22px 26px; } }
     .madzo-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 8000; background: #461610; color: #FDF9F4; padding: 12px 18px; border-radius: 14px; font-size: 13.5px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: calc(100% - 32px); text-align: center; }
     html, body { margin: 0; padding: 0; background: #F1ECE2; }
     * { box-sizing: border-box; }
@@ -143,10 +143,10 @@
           <sc-if value="{{ promoPopupNoImg }}" hint-placeholder-val="{{ true }}"><div class="madzo-promo-img">MADZO</div></sc-if>
           <div class="madzo-promo-body">
             <span style="color: #9A3D2E; font-weight: 700; font-size: 16px; letter-spacing: .5px;">{{ promoPopupTitle }}</span>
-            <span style="font-family: Marcellus, serif; font-size: clamp(34px, 5vw, 46px); color: #2E2A26; line-height: 1.08;">{{ promoPopupBig }}</span>
+            <span style="font-family: Marcellus, serif; font-size: clamp(34px, 5vw, 46px); color: #2E2A26; line-height: 1;">{{ promoPopupBig }}</span>
             <span class="madzo-promo-rule" aria-hidden="true"></span>
             <sc-if value="{{ promoPopupHasDesc }}" hint-placeholder-val="{{ false }}"><p class="madzo-promo-desc">{{ promoPopupDesc }}</p></sc-if>
-            <button onClick="{{ promoShopNow }}" style="margin-top: 10px; align-self: flex-start; background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 14px 34px; font-size: 15.5px; font-weight: 600; cursor: pointer;">{{ t.shopNow }}</button>
+            <button onClick="{{ promoShopNow }}" style="margin-top: 8px; align-self: flex-start; background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 14px 34px; font-size: 15.5px; font-weight: 600; cursor: pointer;">{{ t.shopNow }}</button>
           </div>
         </div>
       </div>

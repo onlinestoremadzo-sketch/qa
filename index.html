@@ -33,22 +33,22 @@
   <script src="supabase-config.js"></script>
   <style>
     /* top announcement bar: one continuous running line (the text is written twice so the loop has no gap) */
-    .madzo-ticker { background: #E9C46A; color: #3A120C; overflow: hidden; white-space: nowrap; padding: 10px 0; font-size: 14px; font-weight: 500; letter-spacing: .3px; border-bottom: 1px solid #C9A04A; font-weight: 600; }
+    .madzo-ticker { background: #E9D9CE; color: #7A5049; overflow: hidden; white-space: nowrap; padding: 9px 0; font-size: 13.5px; font-weight: 600; letter-spacing: .4px; }
     .madzo-ticker-track { display: inline-flex; align-items: center; gap: 22px; padding-inline-start: 22px; animation: madzoTicker 34s linear infinite; }
     .madzo-ticker:hover .madzo-ticker-track { animation-play-state: paused; }
-    .madzo-ticker-dot { color: #8A3A2A; font-size: 12px; }
+    .madzo-ticker-dot { color: #B08A7E; font-size: 11px; }
     .madzo-ticker-hot { color: #B3261E; font-weight: 700; }
     [dir=rtl] .madzo-ticker-track { animation-name: madzoTickerRtl; }
     @keyframes madzoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     @keyframes madzoTickerRtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
-    @media (max-width: 600px) { .madzo-ticker { font-size: 13px; padding: 9px 0; } .madzo-ticker-track { animation-duration: 26s; } }
+    @media (max-width: 600px) { .madzo-ticker { font-size: 13px; padding: 8px 0; } .madzo-ticker-track { animation-duration: 26s; } }
     @media (prefers-reduced-motion: reduce) { .madzo-ticker { white-space: normal; text-align: center; padding: 9px 14px; } .madzo-ticker-track { animation: none; display: block; padding: 0; } .madzo-ticker-track [aria-hidden=true] { display: none; } }
     /* offer pop-up and cart reminder */
     .madzo-promo-bg { position: fixed; inset: 0; z-index: 9000; background: rgba(40, 18, 14, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .madzo-promo { position: relative; background: #FDF9F4; border-radius: 18px; overflow: hidden; width: min(720px, 100%); display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
-    .madzo-promo-img { background: #461610 center / cover no-repeat; min-height: 260px; display: flex; align-items: center; justify-content: center; color: #FDF9F4; font-family: Marcellus, serif; font-size: 34px; letter-spacing: 6px; }
-    .madzo-promo-body { padding: 30px 28px; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
-    @media (max-width: 600px) { .madzo-promo { grid-template-columns: 1fr; } .madzo-promo-img { min-height: 150px; font-size: 28px; } .madzo-promo-body { padding: 22px 20px; } }
+    .madzo-promo { position: relative; background: #FDF9F4; border-radius: 22px; overflow: hidden; width: min(980px, 100%); min-height: min(560px, 82vh); max-height: 92vh; display: grid; grid-template-columns: 1.1fr 1fr; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+    .madzo-promo-img { background: #461610 center / cover no-repeat; min-height: 320px; display: flex; align-items: center; justify-content: center; color: #FDF9F4; font-family: Marcellus, serif; font-size: 46px; letter-spacing: 8px; }
+    .madzo-promo-body { padding: 44px 40px; display: flex; flex-direction: column; gap: 14px; justify-content: center; overflow-y: auto; }
+    @media (max-width: 700px) { .madzo-promo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 0; } .madzo-promo-img { min-height: 38vh; font-size: 34px; } .madzo-promo-body { padding: 26px 22px 28px; } }
     .madzo-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 8000; background: #461610; color: #FDF9F4; padding: 12px 18px; border-radius: 14px; font-size: 13.5px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: calc(100% - 32px); text-align: center; }
     html, body { margin: 0; padding: 0; background: #F1ECE2; }
     * { box-sizing: border-box; }
@@ -130,10 +130,11 @@
           <sc-if value="{{ promoPopupHasImg }}" hint-placeholder-val="{{ false }}"><div class="madzo-promo-img" style="{{ promoPopupImg }}"></div></sc-if>
           <sc-if value="{{ promoPopupNoImg }}" hint-placeholder-val="{{ true }}"><div class="madzo-promo-img">MADZO</div></sc-if>
           <div class="madzo-promo-body">
-            <span style="color: #9A3D2E; font-weight: 700; font-size: 14px; letter-spacing: .5px;">{{ promoPopupTitle }}</span>
-            <span style="font-family: Marcellus, serif; font-size: 38px; color: #2E2A26; line-height: 1.1;">{{ promoPopupBig }}</span>
-            <span style="color: #6E5A52; font-size: 14.5px; line-height: 1.5;">{{ promoPopupSub }}</span>
-            <button onClick="{{ promoShopNow }}" style="margin-top: 8px; align-self: flex-start; background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 13px 30px; font-size: 15px; font-weight: 600; cursor: pointer;">{{ t.shopNow }}</button>
+            <span style="color: #9A3D2E; font-weight: 700; font-size: 16px; letter-spacing: .5px;">{{ promoPopupTitle }}</span>
+            <span style="font-family: Marcellus, serif; font-size: clamp(38px, 6vw, 56px); color: #2E2A26; line-height: 1.05;">{{ promoPopupBig }}</span>
+            <span style="color: #6E5A52; font-size: 16px; line-height: 1.55;">{{ promoPopupSub }}</span>
+            <sc-if value="{{ promoPopupHasDesc }}" hint-placeholder-val="{{ false }}"><span style="color: #2E2A26; font-size: 15px; line-height: 1.55;">{{ promoPopupDesc }}</span></sc-if>
+            <button onClick="{{ promoShopNow }}" style="margin-top: 10px; align-self: flex-start; background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 15px 38px; font-size: 16px; font-weight: 600; cursor: pointer;">{{ t.shopNow }}</button>
           </div>
         </div>
       </div>
@@ -419,14 +420,14 @@
               <sc-if value="{{ line.noImg }}" hint-placeholder-val="{{ false }}"><span style="width: 56px; height: 56px; border-radius: 12px; background: #EADFCB; display: inline-flex; align-items: center; justify-content: center; font-family: Marcellus, serif; color: #461610; font-size: 20px; flex: none;">{{ line.initial }}</span></sc-if>
               <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 120px;">
                 <span style="font-size: 14.5px; color: #2E2A26;">{{ line.name }}</span>
-                <span style="color: #857D72; font-size: 12px;">{{ line.unitLabel }}</span>
+                <span style="color: #857D72; font-size: 12px;"><sc-if value="{{ line.hasWas }}" hint-placeholder-val="{{ false }}"><span style="text-decoration: line-through; color: #B0A697; margin-inline-end: 6px;">{{ line.wasUnitLabel }}</span></sc-if>{{ line.unitLabel }}</span>
               </span>
               <span style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid #D8CCBC; border-radius: 999px; padding: 4px 8px; background: #FDF9F4;">
                 <button onClick="{{ line.dec }}" style="background: none; border: none; color: #461610; font-size: 16px; cursor: pointer; padding: 0 4px;">−</button>
                 <span style="font-size: 13.5px; min-width: 12px; text-align: center;">{{ line.qty }}</span>
                 <button onClick="{{ line.inc }}" style="background: none; border: none; color: #461610; font-size: 16px; cursor: pointer; padding: 0 4px;">+</button>
               </span>
-              <span style="font-weight: 600; font-size: 14.5px; min-width: 76px; text-align: end;">{{ line.totalLabel }}</span>
+              <span style="display: flex; flex-direction: column; align-items: flex-end; min-width: 76px;"><sc-if value="{{ line.hasWas }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #B0A697; text-decoration: line-through;">{{ line.wasTotalLabel }}</span></sc-if><span style="font-weight: 600; font-size: 14.5px; color: {{ line.totalColor }};">{{ line.totalLabel }}</span></span>
               <button onClick="{{ line.remove }}" style="background: none; border: none; color: #B0A697; cursor: pointer; font-size: 18px;" style-hover="color: #C0392B;">×</button>
             </div>
           </sc-for>
@@ -598,6 +599,7 @@
               <span style="font-size: 14px; color: #9B9184; text-decoration: line-through;">{{ d.compareLabel }}</span>
             </sc-if>
             <sc-if value="{{ d.hasPromoNote }}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 12.5px; color: #9A3D2E; font-weight: 700; background: #FBE6DF; border-radius: 999px; padding: 3px 10px;">🎁 {{ d.promoName }}</span>
               <span style="font-size: 12px; color: #9A6E12;">{{ d.promoNote }}</span>
               <span style="background: #E0242B; color: #fff; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px;">{{ d.discLabel }}</span>
             </sc-if>
@@ -874,9 +876,8 @@ class Component extends DCLogic {
       if (data && data.whatsapp) this.setState({ waFromDb: data.whatsapp });
       this.setState({ igFromDb: String((data && data.instagram) || '').trim() });
       this.setState({ showOthers: !!(data && data.show_others === true) });
-      this.setState({ promoCfg: data && data.promo_enabled ? { name: data.promo_name || '', nameAr: data.promo_name_ar || '', pct: Number(data.promo_percent) || 0, min: Number(data.promo_min) || 0, start: data.promo_start || '', end: data.promo_end || '', img: data.promo_image || '' } : null }, () => {
-        let seen = false; try { seen = !!sessionStorage.getItem('madzoPromoSeen'); } catch (e) {}
-        if (this.activePromo() && !seen) setTimeout(() => this.setState({ promoPopup: true }), 1200);
+      this.setState({ promoCfg: data && data.promo_enabled ? { name: data.promo_name || '', nameAr: data.promo_name_ar || '', pct: Number(data.promo_percent) || 0, min: Number(data.promo_min) || 0, desc: data.promo_desc || '', descAr: data.promo_desc_ar || '', start: data.promo_start || '', end: data.promo_end || '', img: data.promo_image || '' } : null }, () => {
+        if (this.activePromo()) setTimeout(() => this.setState({ promoPopup: true }), 1200);
       });
     } catch (e) { console.warn('Madzo: could not load settings from Supabase', e); }
   }
@@ -887,12 +888,12 @@ class Component extends DCLogic {
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Qatar' });
     if (p.start && today < p.start) return null;
     if (p.end && today > p.end) return null;
-    return { ...p, name: this.state.lang === 'ar' && p.nameAr ? p.nameAr : p.name };
+    return { ...p, name: this.state.lang === 'ar' && p.nameAr ? p.nameAr : p.name, desc: this.state.lang === 'ar' && p.descAr ? p.descAr : p.desc };
   }
   promoText(p, lang, fmt) {
     return lang === 'ar' ? `${p.name ? p.name + ': ' : ''}خصم ${p.pct}% على الطلبات فوق ${fmt(p.min)}` : `${p.name ? p.name + ': ' : ''}${p.pct}% off on orders above ${fmt(p.min)}`;
   }
-  closePromoPopup() { try { sessionStorage.setItem('madzoPromoSeen', '1'); } catch (e) {} this.setState({ promoPopup: false }); }
+  closePromoPopup() { this.setState({ promoPopup: false }); }
   // After adding to the cart: say how much more unlocks the offer, or that it is unlocked.
   promoNudge() {
     setTimeout(() => {
@@ -1114,7 +1115,8 @@ class Component extends DCLogic {
             priceLabel: fmt(now), hasCompare: off, compareLabel: off ? fmt(was) : '',
             discLabel: off ? (promo ? promo.pct + '% ' + (lang === 'ar' ? 'خصم' : 'off') : '-' + Math.round((1 - now / was) * 100) + '%') : '',
             priceColor: off ? '#E0242B' : '#2E2A26',
-            promoNote: promo && off ? (lang === 'ar' ? 'للطلبات فوق ' : 'on orders over ') + fmt(promo.min) : '', hasPromoNote: !!(promo && off)
+            promoNote: promo && off ? (lang === 'ar' ? 'للطلبات فوق ' : 'on orders over ') + fmt(promo.min) : '', hasPromoNote: !!(promo && off),
+            promoName: promo && off ? (promo.name || (lang === 'ar' ? 'عرض خاص' : 'Special offer')) : ''
           };
         })(),
         // 'Out of stock' when marked in the admin, or when the stock count is 0 or less (stock numbers themselves are never shown)
@@ -1140,7 +1142,7 @@ class Component extends DCLogic {
         unitLabel: `${fmt(p.price)} ${lang === 'ar' ? 'للقطعة' : 'each'}`,
         totalLabel: fmt(p.price * qty),
         qtyName: `${qty} × ${d.name}`,
-        unitNum: p.price, lineTotalNum: p.price * qty, nameEn: p.name,
+        unitNum: p.price, lineTotalNum: p.price * qty, nameEn: p.name, hasWas: false, totalColor: '#2E2A26',
         inc: d.add,
         remove: () => this.setCart(c => { delete c[p.sku]; return c; })
       };
@@ -1151,6 +1153,10 @@ class Component extends DCLogic {
     const promoDisc = promoOn ? Math.round(subtotal * promo.pct) / 100 : 0;
     const grandTotal = Math.round((subtotal - promoDisc) * 100) / 100;
     const promoShort = promo && subtotal > 0 && !promoOn ? Math.ceil((promo.min - subtotal) * 100) / 100 : 0;
+    if (promoOn) cartItems.forEach(l => {
+      const unitNow = promoPrice(l.unitNum), lineNow = Math.round(unitNow * l.qty * 100) / 100;
+      Object.assign(l, { totalColor: '#E0242B', hasWas: true, wasUnitLabel: fmt(l.unitNum), wasTotalLabel: fmt(l.lineTotalNum), unitLabel: `${fmt(unitNow)} ${lang === 'ar' ? 'للقطعة' : 'each'}`, totalLabel: fmt(lineNow) });
+    });
 
     const s = this.state.screen;
     const order = this.state.order;
@@ -1302,13 +1308,14 @@ class Component extends DCLogic {
       subtotalLabel: fmt(subtotal), totalLabel: fmt(grandTotal),
       promoActive: !!promo, promoTicker: promo ? this.promoText(promo, lang, fmt) : '',
       promoApplied: promoOn, promoDiscLabel: '−' + fmt(promoDisc),
-      promoDiscName: promo ? (promo.name || (lang === 'ar' ? 'العرض' : 'Offer')) + ' ' + promo.pct + '%' : '',
+      promoDiscName: promo ? (lang === 'ar' ? 'وفّرت — ' : 'You save — ') + (promo.name || (lang === 'ar' ? 'العرض' : 'Offer')) + ' ' + promo.pct + '%' : '',
       promoShort: promoShort > 0,
       promoShortText: promo ? (lang === 'ar' ? `أضف ${fmt(promoShort)} للحصول على خصم ${promo.pct}% (${promo.name || 'العرض'})` : `Add ${fmt(promoShort)} more to get ${promo.pct}% off — ${promo.name || 'our offer'}`) : '',
       showPromoPopup: !!promo && this.state.promoPopup,
       promoPopupTitle: promo ? (promo.name || (lang === 'ar' ? 'عرض خاص' : 'Special offer')) : '',
       promoPopupBig: promo ? (lang === 'ar' ? `خصم ${promo.pct}%` : `Get ${promo.pct}% off`) : '',
       promoPopupSub: promo ? (lang === 'ar' ? `على الطلبات فوق ${fmt(promo.min)}. يُطبّق الخصم تلقائياً في السلة.` : `On orders above ${fmt(promo.min)}. The discount is applied automatically in your cart.`) : '',
+      promoPopupDesc: promo ? promo.desc : '', promoPopupHasDesc: !!(promo && promo.desc),
       promoPopupImg: promo && promo.img ? `background-image: url('${String(promo.img).replace(/'/g, '%27')}')` : '',
       promoPopupHasImg: !!(promo && promo.img), promoPopupNoImg: !(promo && promo.img),
       promoShopNow: () => { this.closePromoPopup(); this.setState({ screen: 'shop', filter: 'all', detail: null, menuOpen: false, searchOpen: false, megaOpen: false, query: '' }); window.scrollTo(0, 0); },

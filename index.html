@@ -43,11 +43,11 @@
   </script>
   <style>
     /* top announcement bar: one continuous running line (the text is written twice so the loop has no gap) */
-    .madzo-ticker { background: #E9D9CE; color: #7A5049; overflow: hidden; white-space: nowrap; padding: 9px 0; font-size: 13.5px; font-weight: 600; letter-spacing: .4px; }
+    .madzo-ticker { background: #E9D9CE; color: #7A5049; overflow: hidden; white-space: nowrap; padding: 9px 0; font-size: 13.5px; font-weight: 400; letter-spacing: .3px; }
     .madzo-ticker-track { display: inline-flex; align-items: center; gap: 22px; padding-inline-start: 22px; animation: madzoTicker 34s linear infinite; }
     .madzo-ticker:hover .madzo-ticker-track { animation-play-state: paused; }
     .madzo-ticker-dot { color: #B08A7E; font-size: 11px; }
-    .madzo-ticker-hot { color: #B3261E; font-weight: 700; }
+    .madzo-ticker-hot { color: #B3261E; }
     [dir=rtl] .madzo-ticker-track { animation-name: madzoTickerRtl; }
     @keyframes madzoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     @keyframes madzoTickerRtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
@@ -156,12 +156,12 @@
     <sc-if value="{{ hasPromoToast }}" hint-placeholder-val="{{ false }}"><div class="madzo-toast" role="status">{{ promoToast }}</div></sc-if>
     <div class="madzo-ticker" role="region" aria-label="Store announcements">
       <div class="madzo-ticker-track">
-        <span class="madzo-ticker-item">{{ t.announce }}</span><span class="madzo-ticker-dot">✦</span>
         <span class="madzo-ticker-item">{{ t.announce2 }}</span><span class="madzo-ticker-dot">✦</span>
         <sc-if value="{{ promoActive }}" hint-placeholder-val="{{ false }}"><span class="madzo-ticker-item madzo-ticker-hot">{{ promoTicker }}</span><span class="madzo-ticker-dot">✦</span></sc-if>
-        <span class="madzo-ticker-item" aria-hidden="true">{{ t.announce }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span>
+        <span class="madzo-ticker-item">{{ t.announce }}</span><span class="madzo-ticker-dot">✦</span>
         <span class="madzo-ticker-item" aria-hidden="true">{{ t.announce2 }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span>
         <sc-if value="{{ promoActive }}" hint-placeholder-val="{{ false }}"><span class="madzo-ticker-item madzo-ticker-hot" aria-hidden="true">{{ promoTicker }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span></sc-if>
+        <span class="madzo-ticker-item" aria-hidden="true">{{ t.announce }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span>
       </div>
     </div>
   </sc-if>
@@ -908,11 +908,26 @@ class Component extends DCLogic {
     const ar = this.state.lang === 'ar';
     return { ...p, nameEn: p.name, name: ar ? (p.nameAr || '') : p.name, desc: ar ? (p.descAr || '') : p.desc };
   }
-  promoText(p, lang, fmt) {
+  // Top-bar offer line, e.g. "🇶🇦 National Day Offer: 20% OFF orders of QAR 199+ · 15–20 Dec".
+  promoText(p, lang) {
+    const ar = lang === 'ar';
+    const flag = /national|الوطني/i.test((p.nameEn || '') + ' ' + (p.name || '')) ? '🇶🇦 ' : '';
+    const mEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const M = ar ? mAr : mEn;
+    const dm = (d) => { const [y, m, day] = String(d).split('-').map(Number); return { day, mon: M[m - 1] }; };
+    let when = '';
+    if (p.start && p.end) {
+      const a = dm(p.start), b = dm(p.end);
+      when = a.mon === b.mon ? `${a.day}–${b.day} ${b.mon}` : `${a.day} ${a.mon} – ${b.day} ${b.mon}`;
+    } else if (p.end) { const b = dm(p.end); when = (ar ? 'حتى ' : 'until ') + `${b.day} ${b.mon}`; }
     const n = p.name ? p.name + ': ' : '';
-    if (!(p.min > 0)) return lang === 'ar' ? `${n}خصم ${p.pct}% على جميع الطلبات` : `${n}${p.pct}% off on all orders`;   // no minimum set
-    return lang === 'ar' ? `${n}خصم ${p.pct}% على الطلبات فوق ${fmt(p.min)}` : `${n}${p.pct}% off on orders above ${fmt(p.min)}`;
+    const deal = ar
+      ? (p.min > 0 ? `خصم ${p.pct}% على الطلبات من ${p.min} ر.ق فأكثر` : `خصم ${p.pct}% على جميع الطلبات`)
+      : (p.min > 0 ? `${p.pct}% OFF orders of QAR ${p.min}+` : `${p.pct}% OFF all orders`);
+    return flag + n + deal + (when ? ' · ' + when : '');
   }
+
   closePromoPopup() { this.setState({ promoPopup: false }); }
   // After adding to the cart: say how much more unlocks the offer, or that it is unlocked.
   promoNudge() {
@@ -941,8 +956,8 @@ class Component extends DCLogic {
   strings() {
     return {
       en: {
-        announce: 'Premium cosmetics · Delivery across Qatar · Cash on Delivery',
-        announce2: 'Place your orders by 9:00 PM for same-day delivery across Qatar!', shopNow: 'Shop now',
+        announce: 'Premium Cosmetics · Delivery Across Qatar · Cash on Delivery',
+        announce2: 'Order by 9 PM for same-day delivery across Qatar!', shopNow: 'Shop now',
         navHome: 'Home', navShop: 'Shop all', navAbout: 'About us',
         newlyLaunched: 'Newly launched', others: 'Others', catSkincare: 'Skin Care', catHaircare: 'Hair Care', catMakeup: 'Makeup', catAccessories: 'Accessories',
         ourBrands: 'Our Brands', brandPrev: 'Previous brands', brandNext: 'Next brands', allCategories: 'All categories', viewAll: 'Shop all', noSubs: 'No subcategories yet.', chev: '›',
@@ -990,7 +1005,7 @@ class Component extends DCLogic {
       },
       ar: {
         announce: 'مستحضرات تجميل فاخرة · توصيل لجميع مناطق قطر · الدفع عند الاستلام',
-        announce2: 'اطلب قبل الساعة 9:00 مساءً للتوصيل في نفس اليوم إلى جميع مناطق قطر!', shopNow: 'تسوّق الآن',
+        announce2: 'اطلب قبل 9 مساءً للتوصيل في نفس اليوم إلى جميع مناطق قطر!', shopNow: 'تسوّق الآن',
         navHome: 'الرئيسية', navShop: 'تسوق الكل', navAbout: 'من نحن',
         newlyLaunched: 'وصل حديثاً', others: 'أخرى', catSkincare: 'العناية بالبشرة', catHaircare: 'العناية بالشعر', catMakeup: 'المكياج', catAccessories: 'الإكسسوارات',
         ourBrands: 'علاماتنا التجارية', brandPrev: 'العلامات السابقة', brandNext: 'العلامات التالية', allCategories: 'كل الفئات', viewAll: 'تسوق كل', noSubs: 'لا توجد فئات فرعية بعد.', chev: '‹',

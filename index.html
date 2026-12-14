@@ -32,6 +32,15 @@
   <script src="offline-sync.js"></script>
   <script src="supabase-config.js"></script>
   <style>
+    /* top announcement bar: two messages take turns in the same spot, so the bar never jumps */
+    .madzo-announce { display: grid; align-items: center; justify-items: center; background: #E9D9CE; color: #7A5049; text-align: center; padding: 9px 16px; font-size: 12.5px; line-height: 1.45; letter-spacing: .3px; min-height: 20px; }
+    .madzo-announce-msg { grid-area: 1 / 1; max-width: 720px; animation: madzoAnnounce 10s infinite; }
+    .madzo-announce-msg + .madzo-announce-msg { animation-delay: -5s; }
+    @keyframes madzoAnnounce { 0%, 44% { opacity: 1; visibility: visible; } 50%, 94% { opacity: 0; visibility: hidden; } 100% { opacity: 1; visibility: visible; } }
+    @media (max-width: 600px) { .madzo-announce { font-size: 12px; padding: 8px 12px; letter-spacing: 0; } }
+    @media (max-width: 440px) { .madzo-announce { font-size: 11.2px; } }
+    @media (max-width: 370px) { .madzo-announce { font-size: 10.4px; } }
+    @media (prefers-reduced-motion: reduce) { .madzo-announce-msg { grid-area: auto; animation: none; } }
     html, body { margin: 0; padding: 0; background: #F1ECE2; }
     * { box-sizing: border-box; }
     input, textarea, select, button { font-family: inherit; }
@@ -105,7 +114,10 @@
 
   <!-- Announcement bar -->
   <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}">
-    <div style="background: #E9D9CE; color: #7A5049; text-align: center; padding: 8px 16px; font-size: 12.5px; letter-spacing: .5px;">{{ t.announce }}</div>
+    <div class="madzo-announce" role="region" aria-label="Store announcements">
+      <span class="madzo-announce-msg">{{ t.announce }}</span>
+      <span class="madzo-announce-msg">{{ t.announce2 }}</span>
+    </div>
   </sc-if>
 
   <!-- Header -->
@@ -828,6 +840,7 @@ class Component extends DCLogic {
     return {
       en: {
         announce: 'Premium cosmetics · Delivery across Qatar · Cash on Delivery',
+        announce2: 'Place your orders by 9:00 PM for same-day delivery across Qatar!',
         navHome: 'Home', navShop: 'Shop all', navAbout: 'About us',
         newlyLaunched: 'Newly launched', others: 'Others', catSkincare: 'Skin Care', catHaircare: 'Hair Care', catMakeup: 'Makeup', catAccessories: 'Accessories',
         ourBrands: 'Our Brands', brandPrev: 'Previous brands', brandNext: 'Next brands', allCategories: 'All categories', viewAll: 'Shop all', noSubs: 'No subcategories yet.', chev: '›',
@@ -875,6 +888,7 @@ class Component extends DCLogic {
       },
       ar: {
         announce: 'مستحضرات تجميل فاخرة · توصيل لجميع مناطق قطر · الدفع عند الاستلام',
+        announce2: 'اطلب قبل الساعة 9:00 مساءً للتوصيل في نفس اليوم إلى جميع مناطق قطر!',
         navHome: 'الرئيسية', navShop: 'تسوق الكل', navAbout: 'من نحن',
         newlyLaunched: 'وصل حديثاً', others: 'أخرى', catSkincare: 'العناية بالبشرة', catHaircare: 'العناية بالشعر', catMakeup: 'المكياج', catAccessories: 'الإكسسوارات',
         ourBrands: 'علاماتنا التجارية', brandPrev: 'العلامات السابقة', brandNext: 'العلامات التالية', allCategories: 'كل الفئات', viewAll: 'تسوق كل', noSubs: 'لا توجد فئات فرعية بعد.', chev: '‹',

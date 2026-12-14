@@ -31,6 +31,16 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <script src="offline-sync.js"></script>
   <script src="supabase-config.js"></script>
+  <script>
+  // Google Drive share links ("…/file/d/ID/view", "open?id=ID") open a Drive page, not the picture, so they
+  // show blank. Turn them into Drive's direct picture address (the file must be shared "Anyone with the link").
+  window.madzoDirectImg = function (u) {
+    u = String(u || '').trim();
+    if (!/drive\.google\.com|docs\.google\.com/.test(u)) return u;
+    var m = u.match(/\/d\/([A-Za-z0-9_-]{10,})/) || u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+    return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1600' : u;
+  };
+  </script>
   <style>
     /* top announcement bar: one continuous running line (the text is written twice so the loop has no gap) */
     .madzo-ticker { background: #E9D9CE; color: #7A5049; overflow: hidden; white-space: nowrap; padding: 9px 0; font-size: 13.5px; font-weight: 600; letter-spacing: .4px; }
@@ -1317,7 +1327,7 @@ class Component extends DCLogic {
       promoPopupBig: promo ? (lang === 'ar' ? `خصم ${promo.pct}%` : `Get ${promo.pct}% off`) : '',
       promoPopupSub: promo ? (lang === 'ar' ? `على الطلبات فوق ${fmt(promo.min)}. يُطبّق الخصم تلقائياً في السلة.` : `On orders above ${fmt(promo.min)}. The discount is applied automatically in your cart.`) : '',
       promoPopupDesc: promo ? promo.desc : '', promoPopupHasDesc: !!(promo && promo.desc),
-      promoPopupImg: promo && promo.img ? `background-image: url('${String(promo.img).replace(/'/g, '%27')}')` : '',
+      promoPopupImg: promo && promo.img ? `background-image: url('${String(window.madzoDirectImg(promo.img)).replace(/'/g, '%27')}')` : '',
       promoPopupHasImg: !!(promo && promo.img), promoPopupNoImg: !(promo && promo.img),
       promoShopNow: () => { this.closePromoPopup(); this.setState({ screen: 'shop', filter: 'all', detail: null, menuOpen: false, searchOpen: false, megaOpen: false, query: '' }); window.scrollTo(0, 0); },
       promoClose: () => this.closePromoPopup(),

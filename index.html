@@ -593,7 +593,7 @@
             <span style="font-size: 12px; color: #461610; letter-spacing: 1.4px; text-transform: uppercase; font-weight: 600;">{{ d.brand }}</span>
           </sc-if>
           <h2 style="font-family: Marcellus, serif; font-weight: 400; font-size: 22px; margin: 0; color: #2E2A26; line-height: 1.35;">{{ d.name }}</h2>
-          <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;">
+          <div style="display: {{ d.priceRowDisplay }}; align-items: baseline; gap: 10px; flex-wrap: wrap;">
             <span style="font-size: 20px; font-weight: 700; color: {{ d.priceColor }};">{{ d.priceLabel }}</span>
             <sc-if value="{{ d.hasCompare }}" hint-placeholder-val="{{ false }}">
               <span style="font-size: 14px; color: #9B9184; text-decoration: line-through;">{{ d.compareLabel }}</span>
@@ -1110,7 +1110,7 @@ class Component extends DCLogic {
         openDetail: () => { this.trackView(p.sku); this.setState({ detail: p.sku }); },
         ...(() => {
           const was = Math.max(Number(p.compare) || 0, Number(p.price) || 0), now = promoPrice(p.price);
-          const off = was > now && now > 0;
+          const off = was > now && now > 0 && !isOos(p);   // out of stock: no price, no offer badge
           return {
             priceLabel: fmt(now), hasCompare: off, compareLabel: off ? fmt(was) : '',
             discLabel: off ? (promo ? promo.pct + '% ' + (lang === 'ar' ? 'خصم' : 'off') : '-' + Math.round((1 - now / was) * 100) + '%') : '',
@@ -1119,6 +1119,7 @@ class Component extends DCLogic {
             promoName: promo && off ? (promo.name || (lang === 'ar' ? 'عرض خاص' : 'Special offer')) : ''
           };
         })(),
+        priceRowDisplay: isOos(p) ? 'none' : 'flex',
         // 'Out of stock' when marked in the admin, or when the stock count is 0 or less (stock numbers themselves are never shown)
         oos: isOos(p), notOos: !isOos(p),
         lowStock: false,

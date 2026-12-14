@@ -142,7 +142,6 @@
           <div class="madzo-promo-body">
             <span style="color: #9A3D2E; font-weight: 700; font-size: 16px; letter-spacing: .5px;">{{ promoPopupTitle }}</span>
             <span style="font-family: Marcellus, serif; font-size: clamp(34px, 5vw, 46px); color: #2E2A26; line-height: 1.08;">{{ promoPopupBig }}</span>
-            <span style="color: #6E5A52; font-size: 15px; line-height: 1.55;">{{ promoPopupSub }}</span>
             <sc-if value="{{ promoPopupHasDesc }}" hint-placeholder-val="{{ false }}"><span style="color: #2E2A26; font-size: 15px; line-height: 1.55;">{{ promoPopupDesc }}</span></sc-if>
             <button onClick="{{ promoShopNow }}" style="margin-top: 10px; align-self: flex-start; background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 14px 34px; font-size: 15.5px; font-weight: 600; cursor: pointer;">{{ t.shopNow }}</button>
           </div>
@@ -1338,7 +1337,6 @@ class Component extends DCLogic {
       showPromoPopup: !!promo && this.state.promoPopup,
       promoPopupTitle: promo ? (promo.name || (lang === 'ar' ? 'عرض خاص' : 'Special offer')) : '',
       promoPopupBig: promo ? (lang === 'ar' ? `خصم ${promo.pct}%` : `Get ${promo.pct}% off`) : '',
-      promoPopupSub: promo ? (lang === 'ar' ? `على الطلبات فوق ${fmt(promo.min)}. يُطبّق الخصم تلقائياً في السلة.` : `On orders above ${fmt(promo.min)}. The discount is applied automatically in your cart.`) : '',
       promoPopupDesc: promo ? promo.desc : '', promoPopupHasDesc: !!(promo && promo.desc),
       promoPopupImg: promo && promo.img ? `background-image: url('${String(window.madzoDirectImg(promo.img)).replace(/'/g, '%27')}')` : '',
       promoPopupHasImg: !!(promo && promo.img), promoPopupNoImg: !(promo && promo.img),

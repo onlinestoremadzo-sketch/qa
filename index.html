@@ -57,6 +57,15 @@
     .madzo-promo-bg { position: fixed; inset: 0; z-index: 9000; background: rgba(40, 18, 14, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
     .madzo-promo { position: relative; background: #FDF9F4; border-radius: 22px; overflow: hidden; width: min(840px, 100%); min-height: min(440px, 76vh); max-height: 90vh; display: grid; grid-template-columns: 1fr 1fr; box-shadow: 0 24px 60px rgba(0,0,0,.25); }
     .madzo-promo-img { background: #461610 center / cover no-repeat; min-height: 280px; display: flex; align-items: center; justify-content: center; color: #FDF9F4; font-family: Marcellus, serif; font-size: 40px; letter-spacing: 7px; }
+    /* Cart lines on phones: picture | name + unit price | ×  /  quantity | line total — nothing pushes past the screen edge. */
+    @media (max-width: 600px) {
+      .madzo-cl { display: grid !important; grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "img info x" "img qty price"; column-gap: 12px !important; row-gap: 8px; align-items: center; padding: 12px !important; }
+      .madzo-cl .cl-img { grid-area: img; align-self: start; }
+      .madzo-cl .cl-info { grid-area: info; min-width: 0 !important; }
+      .madzo-cl .cl-qty { grid-area: qty; justify-self: start; }
+      .madzo-cl .cl-price { grid-area: price; min-width: 0 !important; }
+      .madzo-cl .cl-x { grid-area: x; align-self: start; padding: 0 2px; }
+    }
     .madzo-promo-img--pic { position: relative; background: #461610; }
     .madzo-promo-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
     .madzo-promo-rule { display: block; width: 44px; height: 2px; border-radius: 2px; background: #C9A27E; margin: 2px 0; }
@@ -429,20 +438,20 @@
       <sc-if value="{{ hasCart }}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <sc-for list="{{ cartItems }}" as="line" hint-placeholder-count="2">
-            <div style="display: flex; align-items: center; gap: 14px; background: #FAF6EE; border: 1px solid #E7DECF; border-radius: 16px; padding: 12px 16px;">
-              <sc-if value="{{ line.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ line.imgUrl }}" alt="" style="width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #EADFCB; flex: none; display: block;"></sc-if>
-              <sc-if value="{{ line.noImg }}" hint-placeholder-val="{{ false }}"><span style="width: 56px; height: 56px; border-radius: 12px; background: #EADFCB; display: inline-flex; align-items: center; justify-content: center; font-family: Marcellus, serif; color: #461610; font-size: 20px; flex: none;">{{ line.initial }}</span></sc-if>
-              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 120px;">
+            <div class="madzo-cl" style="display: flex; align-items: center; gap: 14px; background: #FAF6EE; border: 1px solid #E7DECF; border-radius: 16px; padding: 12px 16px;">
+              <sc-if value="{{ line.hasImg }}" hint-placeholder-val="{{ false }}"><img class="cl-img" src="{{ line.imgUrl }}" alt="" style="width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #EADFCB; flex: none; display: block;"></sc-if>
+              <sc-if value="{{ line.noImg }}" hint-placeholder-val="{{ false }}"><span class="cl-img" style="width: 56px; height: 56px; border-radius: 12px; background: #EADFCB; display: inline-flex; align-items: center; justify-content: center; font-family: Marcellus, serif; color: #461610; font-size: 20px; flex: none;">{{ line.initial }}</span></sc-if>
+              <span class="cl-info" style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 120px;">
                 <span style="font-size: 14.5px; color: #2E2A26;">{{ line.name }}</span>
                 <span style="color: #857D72; font-size: 12px;"><sc-if value="{{ line.hasWas }}" hint-placeholder-val="{{ false }}"><span style="text-decoration: line-through; color: #B0A697; margin-inline-end: 6px;">{{ line.wasUnitLabel }}</span></sc-if>{{ line.unitLabel }}</span>
               </span>
-              <span style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid #D8CCBC; border-radius: 999px; padding: 4px 8px; background: #FDF9F4;">
+              <span class="cl-qty" style="display: inline-flex; align-items: center; gap: 8px; border: 1px solid #D8CCBC; border-radius: 999px; padding: 4px 8px; background: #FDF9F4;">
                 <button onClick="{{ line.dec }}" style="background: none; border: none; color: #461610; font-size: 16px; cursor: pointer; padding: 0 4px;">−</button>
                 <span style="font-size: 13.5px; min-width: 12px; text-align: center;">{{ line.qty }}</span>
                 <button onClick="{{ line.inc }}" style="background: none; border: none; color: #461610; font-size: 16px; cursor: pointer; padding: 0 4px;">+</button>
               </span>
-              <span style="display: flex; flex-direction: column; align-items: flex-end; min-width: 76px;"><sc-if value="{{ line.hasWas }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #B0A697; text-decoration: line-through;">{{ line.wasTotalLabel }}</span></sc-if><span style="font-weight: 600; font-size: 14.5px; color: {{ line.totalColor }};">{{ line.totalLabel }}</span></span>
-              <button onClick="{{ line.remove }}" style="background: none; border: none; color: #B0A697; cursor: pointer; font-size: 18px;" style-hover="color: #C0392B;">×</button>
+              <span class="cl-price" style="display: flex; flex-direction: column; align-items: flex-end; min-width: 76px;"><sc-if value="{{ line.hasWas }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #B0A697; text-decoration: line-through;">{{ line.wasTotalLabel }}</span></sc-if><span style="font-weight: 600; font-size: 14.5px; color: {{ line.totalColor }};">{{ line.totalLabel }}</span></span>
+              <button class="cl-x" onClick="{{ line.remove }}" aria-label="Remove" style="background: none; border: none; color: #B0A697; cursor: pointer; font-size: 18px;" style-hover="color: #C0392B;">×</button>
             </div>
           </sc-for>
         </div>

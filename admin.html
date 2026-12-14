@@ -2619,6 +2619,9 @@
             <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Instagram (shown in the store footer — handle or link)
               <input value="{{ setIg }}" onChange="{{ onSetIg }}" placeholder="@madzo.qa" aria-label="Instagram handle" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 12px 14px; font-size: 15px; outline: none; direction: ltr;" style-focus="border-color: #461610;">
             </label>
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72;">Facebook page (shown in the store footer — page link or name; leave empty to hide)
+              <input value="{{ setFb }}" onChange="{{ onSetFb }}" placeholder="https://www.facebook.com/…" aria-label="Facebook page" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 12px 14px; font-size: 15px; outline: none; direction: ltr;" style-focus="border-color: #461610;">
+            </label>
             <button onClick="{{ saveSettings }}" style="background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer;" style-hover="background: #39120D;">Save settings</button>
             <sc-if value="{{ savedMsg }}" hint-placeholder-val="{{ false }}">
               <p style="color: #1E8A4C; font-size: 13px; margin: 0; text-align: center;">Saved ✓</p>
@@ -2821,7 +2824,7 @@ class Component extends DCLogic {
       email: '', pin: '', loginError: false, loginErrorMsg: '',
       tab: 'home',
       savedMsg: false,
-      setWa: '', setIg: '', setErr: '', bd: null, imp: null, impBusy: false, impMsg: '', impFail: '',
+      setWa: '', setIg: '', setFb: '', setErr: '', bd: null, imp: null, impBusy: false, impMsg: '', impFail: '',
       showAddForm: false,
       newProd: { id: '', name: '', mainCat: 'cosmetics', cat: 'skincare', cat2: '', brand: '', desc: '', price: '', compare: '', stock: '', buyPrice: '', expiry: '', freeItem: false },
       newProdError: '',
@@ -4844,7 +4847,7 @@ class Component extends DCLogic {
       const sb = window.getSupabase();
       const { data, error } = await sb.from('settings').select('*').eq('id', 1).single();
       if (error) throw error;
-      this.setState({ setWa: (data && data.whatsapp) || '+974 3082 5852', setIg: (data && data.instagram) || '', showOthers: !!(data && data.show_others === true) });
+      this.setState({ setWa: (data && data.whatsapp) || '+974 3082 5852', setIg: (data && data.instagram) || '', setFb: data && data.facebook != null ? data.facebook : 'https://www.facebook.com/share/1VPs6CDxcZ/', showOthers: !!(data && data.show_others === true) });
       this.setState({ pr: { on: !!(data && data.promo_enabled), name: (data && data.promo_name) || '', nameAr: (data && data.promo_name_ar) || '', pct: data && data.promo_percent != null ? String(data.promo_percent) : '', min: data && data.promo_min != null ? String(data.promo_min) : '', start: (data && data.promo_start) || '', end: (data && data.promo_end) || '', img: (data && data.promo_image) || '', desc: (data && data.promo_desc) || '', descAr: (data && data.promo_desc_ar) || '' } });
     } catch (e) { console.warn('Madzo admin: could not load settings', e); }
   }
@@ -7225,7 +7228,7 @@ class Component extends DCLogic {
       setWa: this.state.setWa,
       onSetWa: (e) => this.setState({ setWa: e.target.value, savedMsg: false }),
       savedMsg: this.state.savedMsg,
-      setIg: this.state.setIg, setErr: this.state.setErr,
+      setIg: this.state.setIg, setFb: this.state.setFb, setErr: this.state.setErr,
       exportProducts: () => this.exportProducts(),
       openBulkDisc: () => this.setState({ bd: { scope: 'all', type: 'percent', value: '', err: '', busy: false }, impMsg: '' }),
       closeBulkDisc: () => this.setState({ bd: null }),
@@ -7247,6 +7250,7 @@ class Component extends DCLogic {
       impErrs: this.state.imp ? this.state.imp.errs.slice(0, 40) : [], impFail: this.state.impFail,
       impDisabled: this.state.impBusy || !(this.state.imp && this.state.imp.items.length), impBtn: this.state.impBusy ? 'Importing…' : 'Import',
       cancelImport: () => this.setState({ imp: null, impFail: '' }), runImport: () => this.runImport(),
+      onSetFb: (e) => this.setState({ setFb: e.target.value, savedMsg: false, setErr: '' }),
       onSetIg: (e) => this.setState({ setIg: e.target.value, savedMsg: false, setErr: '' }),
       ...(() => {
         const pr = this.state.pr || {};
@@ -7269,7 +7273,12 @@ class Component extends DCLogic {
       })(),
       saveSettings: async () => {
         const sb = window.getSupabase(), wa = this.state.setWa.trim(), ig = String(this.state.setIg || '').trim();
-        let r = await sb.from('settings').update({ whatsapp: wa, instagram: ig || null }).eq('id', 1);
+        const fb = String(this.state.setFb || '').trim();
+        let r = await sb.from('settings').update({ whatsapp: wa, instagram: ig || null, facebook: fb }).eq('id', 1);
+        if (r.error && /facebook/i.test(r.error.message || '')) {
+          r = await sb.from('settings').update({ whatsapp: wa, instagram: ig || null }).eq('id', 1);
+          if (!r.error) { this.setState({ savedMsg: false, setErr: 'WhatsApp and Instagram saved. To save Facebook, run madzo-update-32.sql in Supabase once, then save again.' }); return; }
+        }
         if (r.error && /instagram/i.test(r.error.message || '')) {
           await sb.from('settings').update({ whatsapp: wa }).eq('id', 1);
           this.setState({ savedMsg: false, setErr: 'WhatsApp saved. To save Instagram, run madzo-update-17.sql in Supabase once, then save again.' });

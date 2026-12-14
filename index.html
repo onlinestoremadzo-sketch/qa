@@ -558,7 +558,7 @@
         <div>
           <h2 style="font-size: 19px; font-weight: 600; margin: 0 0 12px;">{{ t.followTitle }}</h2>
           <sc-if value="{{ hasIg }}" hint-placeholder-val="{{ false }}"><a href="{{ igUrl }}" target="_blank" rel="noopener" style="color: #FDF9F4; font-size: 15px; text-decoration: underline; cursor: pointer;">Instagram {{ igHandle }}</a></sc-if>
-          <p style="margin: 8px 0 0;"><a href="https://www.facebook.com/share/1VPs6CDxcZ/" target="_blank" rel="noopener" style="color: #FDF9F4; font-size: 15px; text-decoration: underline; cursor: pointer;">Facebook</a></p>
+          <sc-if value="{{ hasFb }}" hint-placeholder-val="{{ true }}"><p style="margin: 8px 0 0;"><a href="{{ fbUrl }}" target="_blank" rel="noopener" style="color: #FDF9F4; font-size: 15px; text-decoration: underline; cursor: pointer;">Facebook</a></p></sc-if>
         </div>
         <button onClick="{{ contactWhatsApp }}" style="background: #21B858; color: #fff; border: none; border-radius: 999px; padding: 14px 30px; font-size: 15px; font-weight: 600; cursor: pointer; align-self: center;" style-hover="filter: brightness(1.07);">{{ t.chatWa }}</button>
         <button onClick="{{ goHome }}" style="background: none; border: 1px solid rgba(253,249,244,.5); color: #FDF9F4; border-radius: 999px; padding: 12px 28px; font-size: 14.5px; cursor: pointer; align-self: center;">{{ t.backHome }}</button>
@@ -671,7 +671,7 @@
           <sc-if value="{{ hasIg }}" hint-placeholder-val="{{ false }}">
             <a href="{{ igUrl }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; color: #E8D9CF; font-size: 13.5px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8D9CF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1" fill="#E8D9CF"></circle></svg>{{ igHandle }}</a>
           </sc-if>
-          <a href="https://www.facebook.com/share/1VPs6CDxcZ/" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; color: #E8D9CF; font-size: 13.5px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#E8D9CF" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg><span style="text-decoration: underline;">Facebook</span></a>
+          <sc-if value="{{ hasFb }}" hint-placeholder-val="{{ true }}"><a href="{{ fbUrl }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; color: #E8D9CF; font-size: 13.5px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#E8D9CF" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg><span style="text-decoration: underline;">Facebook</span></a></sc-if>
         </div>
       </div>
     </div>
@@ -885,6 +885,8 @@ class Component extends DCLogic {
       if (error) throw error;
       if (data && data.whatsapp) this.setState({ waFromDb: data.whatsapp });
       this.setState({ igFromDb: String((data && data.instagram) || '').trim() });
+      // Facebook page from Settings: never set (null) = the MADZO page; saved empty = hidden.
+      if (data && 'facebook' in data && data.facebook !== null) this.setState({ fbFromDb: String(data.facebook || '').trim() });
       this.setState({ showOthers: !!(data && data.show_others === true) });
       this.setState({ promoCfg: data && data.promo_enabled ? { name: data.promo_name || '', nameAr: data.promo_name_ar || '', pct: Number(data.promo_percent) || 0, min: Number(data.promo_min) || 0, desc: data.promo_desc || '', descAr: data.promo_desc_ar || '', start: data.promo_start || '', end: data.promo_end || '', img: data.promo_image || '' } : null }, () => {
         if (this.activePromo()) setTimeout(() => this.setState({ promoPopup: true }), 1200);
@@ -1032,6 +1034,14 @@ class Component extends DCLogic {
   waNumber() {
     return String(this.state.waFromDb || this.props.whatsappNumber || '+974 7772 1315');
   }
+  fbUrl() {
+    let v = this.state.fbFromDb == null ? 'https://www.facebook.com/share/1VPs6CDxcZ/' : String(this.state.fbFromDb).trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^(www\.|m\.)?(facebook|fb)\.(com|me)\//i.test(v)) return 'https://' + v;
+    return 'https://www.facebook.com/' + v.replace(/^@/, '');
+  }
+
   igHandle() {
     let v = String(this.state.igFromDb || '').trim();
     if (!v) return '';
@@ -1244,6 +1254,7 @@ class Component extends DCLogic {
       waDisplay: this.waNumber(),
       valuesList: (t.coreValues || []).map(([icon, title, body]) => ({ icon, title, body })),
       policyList: (t.policyBlocks || []).map(([h, b]) => ({ h, b })),
+      hasFb: !!this.fbUrl(), fbUrl: this.fbUrl() || '#',
       hasIg: !!this.igHandle(), igHandle: this.igHandle() ? '@' + this.igHandle() : '', igUrl: this.igHandle() ? 'https://www.instagram.com/' + this.igHandle() + '/' : '#',
 
       menuOpen: this.state.menuOpen,

@@ -900,7 +900,9 @@ class Component extends DCLogic {
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Qatar' });
     if (p.start && today < p.start) return null;
     if (p.end && today > p.end) return null;
-    return { ...p, name: this.state.lang === 'ar' && p.nameAr ? p.nameAr : p.name, desc: this.state.lang === 'ar' && p.descAr ? p.descAr : p.desc };
+    // Arabic store shows only the Arabic name/description (never the English text); empty Arabic name = 'عرض خاص'.
+    const ar = this.state.lang === 'ar';
+    return { ...p, nameEn: p.name, name: ar ? (p.nameAr || '') : p.name, desc: ar ? (p.descAr || '') : p.desc };
   }
   promoText(p, lang, fmt) {
     return lang === 'ar' ? `${p.name ? p.name + ': ' : ''}خصم ${p.pct}% على الطلبات فوق ${fmt(p.min)}` : `${p.name ? p.name + ': ' : ''}${p.pct}% off on orders above ${fmt(p.min)}`;
@@ -1376,7 +1378,7 @@ class Component extends DCLogic {
             zone: newOrder.zone, address: newOrder.address, notes: newOrder.notes,
             lines: newOrder.lines, total: newOrder.total, status: 'new', source: 'storefront', payment_status: 'pending',
             payment_method: newOrder.payMethod,
-            ...(promoOn ? { discount: promoDisc, discount_type: 'percent', discount_value: promo.pct, notes: ['Offer: ' + (promo.name || 'Promo') + ' ' + promo.pct + '% off', newOrder.notes].filter(Boolean).join(' · ') } : {})
+            ...(promoOn ? { discount: promoDisc, discount_type: 'percent', discount_value: promo.pct, notes: ['Offer: ' + (promo.nameEn || promo.name || 'Promo') + ' ' + promo.pct + '% off', newOrder.notes].filter(Boolean).join(' · ') } : {})
           };
           let ins = null, tries = 0, withPm = true;
           while (true) {

@@ -1199,19 +1199,30 @@
             <div style="display: flex; gap: 6px; background: #F1ECE2; border-radius: 999px; padding: 4px;">
               <button onClick="{{ repGoSales }}" style="background: {{ repSalesBg }}; color: {{ repSalesColor }}; border: none; border-radius: 999px; padding: 8px 20px; font-size: 13.5px; font-weight: 600; cursor: pointer;">Sales report</button>
               <button onClick="{{ repGoPurch }}" style="background: {{ repPurchBg }}; color: {{ repPurchColor }}; border: none; border-radius: 999px; padding: 8px 20px; font-size: 13.5px; font-weight: 600; cursor: pointer;">Purchases report</button>
+              <button onClick="{{ repGoStock }}" style="background: {{ repStockBg }}; color: {{ repStockColor }}; border: none; border-radius: 999px; padding: 8px 20px; font-size: 13.5px; font-weight: 600; cursor: pointer;">Stock report</button>
             </div>
           </div>
 
           <div style="background: #fff; border: 1px solid #E7DECF; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+            <sc-if value="{{ repIsStock }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; color: #857D72;">Stock as it is right now, valued at each product's buy price and sell price.</span></sc-if>
+            <sc-if value="{{ repNotStock }}" hint-placeholder-val="{{ true }}">
             <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
               <span style="font-size: 12px; color: #857D72; margin-inline-end: 4px;">Quick range:</span>
               <sc-for list="{{ repPresets }}" as="pr" hint-placeholder-count="5">
                 <button onClick="{{ pr.go }}" style="background: {{ pr.bg }}; color: {{ pr.color }}; border: 1px solid #D8CCBC; border-radius: 999px; padding: 5px 13px; font-size: 12px; cursor: pointer;">{{ pr.label }}</button>
               </sc-for>
             </div>
+            </sc-if>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end;">
+              <sc-if value="{{ repNotStock }}" hint-placeholder-val="{{ true }}">
               <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #857D72; min-width: 0;">From date<input type="date" value="{{ repFrom }}" onChange="{{ onRepFrom }}" style="background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; outline: none; width: 100%; box-sizing: border-box; color: #2E2A26;"></label>
               <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #857D72; min-width: 0;">To date<input type="date" value="{{ repTo }}" onChange="{{ onRepTo }}" style="background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; outline: none; width: 100%; box-sizing: border-box; color: #2E2A26;"></label>
+              </sc-if>
+              <sc-if value="{{ repIsStock }}" hint-placeholder-val="{{ false }}">
+                <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #857D72; min-width: 0;">Show<select value="{{ repStock }}" onChange="{{ onRepStock }}" style="background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; outline: none; width: 100%; box-sizing: border-box; color: #2E2A26; cursor: pointer;"><sc-for list="{{ repStockOpts }}" as="ro" hint-placeholder-count="3"><option value="{{ ro.v }}" selected="{{ ro.selected }}">{{ ro.l }}</option></sc-for></select></label>
+                <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #857D72; min-width: 0;">Brand<select value="{{ repBrand }}" onChange="{{ onRepBrand }}" style="background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; outline: none; width: 100%; box-sizing: border-box; color: #2E2A26; cursor: pointer;"><sc-for list="{{ repBrandOpts }}" as="ro" hint-placeholder-count="3"><option value="{{ ro.v }}" selected="{{ ro.selected }}">{{ ro.l }}</option></sc-for></select></label>
+                <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #857D72; min-width: 0;">Sort by<select value="{{ repStockSort }}" onChange="{{ onRepStockSort }}" style="background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; outline: none; width: 100%; box-sizing: border-box; color: #2E2A26; cursor: pointer;"><sc-for list="{{ repStockSortOpts }}" as="ro" hint-placeholder-count="3"><option value="{{ ro.v }}" selected="{{ ro.selected }}">{{ ro.l }}</option></sc-for></select></label>
+              </sc-if>
               <sc-if value="{{ repIsSales }}" hint-placeholder-val="{{ true }}">
                 <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #857D72; min-width: 0;">Platform<select value="{{ repPlat }}" onChange="{{ onRepPlat }}" style="background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; outline: none; width: 100%; box-sizing: border-box; color: #2E2A26; cursor: pointer;"><sc-for list="{{ repPlatOpts }}" as="ro" hint-placeholder-count="3"><option value="{{ ro.v }}" selected="{{ ro.selected }}">{{ ro.l }}</option></sc-for></select></label>
                 <label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #857D72; min-width: 0;">Order status<select value="{{ repStatus }}" onChange="{{ onRepStatus }}" style="background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 11px; font-size: 13.5px; outline: none; width: 100%; box-sizing: border-box; color: #2E2A26; cursor: pointer;"><sc-for list="{{ repStatusOpts }}" as="ro" hint-placeholder-count="3"><option value="{{ ro.v }}" selected="{{ ro.selected }}">{{ ro.l }}</option></sc-for></select></label>
@@ -2867,7 +2878,7 @@ class Component extends DCLogic {
       newBatch: { productName: '', batchNo: '', expiry: '', received: '', supplier: '', qty: '', buyPrice: '', sellPrice: '', updatePrice: false, notes: '' },
       batchError: '',
       confirmDeleteBatch: null,
-      dbProducts: [], dbOrders: [], dbPOs: [], dbSuppliers: [], dbBatches: [], dbPlatforms: [], platMissing: false, showOthers: false, othersErr: '', repType: 'sales', repFrom: '', repTo: '', repPlat: 'all', repStatus: 'all', repPayStatus: 'all', repMethod: 'all', repKind: 'all', repSup: 'all', repPay: 'all', mgr: null, mgrNew: '', mgrEdit: '', mgrEditVal: '', mgrDel: '', mgrErr: '',
+      dbProducts: [], dbOrders: [], dbPOs: [], dbSuppliers: [], dbBatches: [], dbPlatforms: [], platMissing: false, showOthers: false, othersErr: '', repType: 'sales', repFrom: '', repTo: '', repPlat: 'all', repStatus: 'all', repPayStatus: 'all', repMethod: 'all', repKind: 'all', repSup: 'all', repPay: 'all', repStock: 'in', repBrand: 'all', repStockSort: 'value', mgr: null, mgrNew: '', mgrEdit: '', mgrEditVal: '', mgrDel: '', mgrErr: '',
       dbMainCats: [], dbSubCats: [], catsLoaded: false, catsError: '',
       showCatManager: false, catForm: null, catError: '', savingCat: false, confirmDelCat: null,
       dbSub2Cats: [], sub2Ready: false, stockDraft: {}, delErr: null,
@@ -3108,6 +3119,43 @@ class Component extends DCLogic {
       const list = Object.values(m).sort((a, b) => b.v - a.v);
       return { title, empty: !list.length, rows: list.map(g => ({ name: g.name, count: String(g.c), total: money(g.v), share: total ? Math.round(g.v / total * 100) + '%' : '—' })) };
     };
+    if (st.repType === 'stock') {
+      // stock on hand right now, valued at the product's buy price (cost) and sell price
+      const exp = {};
+      (st.dbBatches || []).forEach(b => { if (b.sku && b.expiry && (Number(b.qty) || 0) > 0 && (!exp[b.sku] || b.expiry < exp[b.sku])) exp[b.sku] = b.expiry; });
+      let rows = (st.dbProducts || []).map(p => {
+        const tracked = p.stock !== null && p.stock !== undefined && p.stock !== '';
+        const qty = tracked ? Math.max(0, Number(p.stock) || 0) : 0;
+        const buy = Number(p.buyPrice) || 0, sell = Number(p.price) || 0;
+        return { p, tracked, qty, buy, sell, unit: sell - buy, pct: buy > 0 && sell > 0 ? (sell - buy) / sell * 100 : null,
+          costVal: qty * buy, sellVal: qty * sell, expiry: exp[p.sku] || p.expiry || '', cat: this.catLabel(p.catKey) };
+      });
+      rows = rows
+        .filter(r => st.repBrand === 'all' || r.p.brand === st.repBrand)
+        .filter(r => st.repStock === 'all' ? true : st.repStock === 'out' ? (r.tracked && r.qty <= 0) || r.p.oos : st.repStock === 'low' ? r.qty >= 1 && r.qty <= 3 && !r.p.oos : r.qty > 0 && !r.p.oos);
+      const srt = { value: (a, b) => b.costVal - a.costVal || b.qty - a.qty, qty: (a, b) => b.qty - a.qty, margin: (a, b) => (b.pct == null ? -1e9 : b.pct) - (a.pct == null ? -1e9 : a.pct), name: (a, b) => String(a.p.name).localeCompare(String(b.p.name)), expiry: (a, b) => (a.expiry || '9999') < (b.expiry || '9999') ? -1 : (a.expiry || '9999') > (b.expiry || '9999') ? 1 : 0 }[st.repStockSort] || ((a, b) => b.costVal - a.costVal);
+      rows.sort(srt);
+      const units = rows.reduce((a, r) => a + r.qty, 0), cost = rows.reduce((a, r) => a + r.costVal, 0), sellV = rows.reduce((a, r) => a + r.sellVal, 0);
+      const noBuy = rows.filter(r => r.qty > 0 && !(r.buy > 0)).length;
+      const withBuy = rows.filter(r => r.buy > 0), profit = withBuy.reduce((a, r) => a + r.qty * r.unit, 0), withBuySell = withBuy.reduce((a, r) => a + r.sellVal, 0);
+      const expTxt = (d) => { if (!d) return '—'; const [y, m] = String(d).split('-'); return m + '/' + String(y).slice(2); };
+      return {
+        type: 'stock', title: 'Stock report',
+        head: [A('SKU'), A('Product'), A('Brand'), A('Category'), R('In stock'), R('Buy price'), R('Sell price'), R('Profit / unit'), R('Profit %'), R('Stock value (cost)'), R('Stock value (sell)'), A('Expiry')],
+        grid: '90px minmax(170px,1.6fr) minmax(90px,.8fr) minmax(90px,.8fr) 70px 85px 85px 90px 70px 110px 110px 70px',
+        cells: rows.map(r => [A(r.p.sku), { ...A(r.p.name), w: 600 }, A(r.p.brand || '—'), A(r.cat), R(r.tracked ? String(r.qty) : 'Not tracked'),
+          R(r.buy > 0 ? money(r.buy) : '—'), R(r.sell > 0 ? money(r.sell) : '—'), R(r.buy > 0 && r.sell > 0 ? money(r.unit) : '—'), R(r.pct == null ? '—' : Math.round(r.pct) + '%'),
+          { ...R(r.buy > 0 ? money(r.costVal) : '—'), w: 600 }, R(money(r.sellVal)), A(expTxt(r.expiry))]),
+        tiles: [
+          { label: 'Products', value: String(rows.length) }, { label: 'Units in stock', value: String(units) },
+          { label: 'Stock value (buy price)', value: money(cost) + ' QAR' }, { label: 'Stock value (sell price)', value: money(sellV) + ' QAR' },
+          { label: 'Expected profit', value: money(profit) + ' QAR' + (withBuySell > 0 ? ' (' + Math.round(profit / withBuySell * 100) + '%)' : '') },
+          { label: 'Missing buy price', value: noBuy ? noBuy + (noBuy === 1 ? ' product' : ' products') : 'None' }
+        ],
+        groups: [groupBy(rows, r => r.p.brand || '—', r => r.costVal, 'By brand (stock value at cost)', cost), groupBy(rows, r => r.cat, r => r.costVal, 'By category (stock value at cost)', cost)],
+        count: rows.length, total: cost
+      };
+    }
     if (st.repType === 'purchases') {
       const rows = [];
       (st.dbGRNs || []).forEach(g => {
@@ -3174,6 +3222,11 @@ class Component extends DCLogic {
       if (st.repStatus !== 'all') parts.push('Status: ' + this.repLabel(st.repStatus)); else parts.push('Cancelled orders excluded');
       if (st.repPayStatus !== 'all') parts.push('Payment status: ' + this.repLabel(st.repPayStatus));
       if (st.repMethod !== 'all') parts.push('Method: ' + this.repLabel(st.repMethod));
+    } else if (st.repType === 'stock') {
+      parts.length = 0;
+      parts.push('Stock as of ' + new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Qatar' }));
+      parts.push(({ in: 'In stock only', low: 'Low stock (1–3 left)', out: 'Out of stock', all: 'All products' })[st.repStock] || '');
+      if (st.repBrand !== 'all') parts.push('Brand: ' + st.repBrand);
     } else {
       if (st.repKind !== 'all') parts.push('Type: ' + this.repLabel(st.repKind));
       if (st.repSup !== 'all') parts.push('Supplier: ' + st.repSup);
@@ -6658,8 +6711,16 @@ class Component extends DCLogic {
       hasInvoice: !!inv, inv: inv || {},
       closeInvoice: () => this.setState({ invoiceOrderId: null }),
       stopClick: (e) => e.stopPropagation(),
-      repIsSales: this.state.repType !== 'purchases', repIsPurch: this.state.repType === 'purchases',
-      repSalesBg: this.state.repType !== 'purchases' ? '#461610' : 'transparent', repSalesColor: this.state.repType !== 'purchases' ? '#FDF9F4' : '#5C554B',
+      repIsSales: this.state.repType === 'sales', repIsPurch: this.state.repType === 'purchases', repIsStock: this.state.repType === 'stock', repNotStock: this.state.repType !== 'stock',
+      repStockBg: this.state.repType === 'stock' ? '#461610' : 'transparent', repStockColor: this.state.repType === 'stock' ? '#FDF9F4' : '#5C554B',
+      repGoStock: () => this.setState({ repType: 'stock' }),
+      repStock: this.state.repStock, onRepStock: (e) => this.setState({ repStock: e.target.value }),
+      repStockOpts: [{ v: 'in', l: 'In stock only' }, { v: 'low', l: 'Low stock (1–3 left)' }, { v: 'out', l: 'Out of stock' }, { v: 'all', l: 'All products' }].map(x => ({ ...x, selected: x.v === this.state.repStock })),
+      repBrand: this.state.repBrand, onRepBrand: (e) => this.setState({ repBrand: e.target.value }),
+      repBrandOpts: [{ v: 'all', l: 'All brands' }, ...[...new Set((this.state.dbProducts || []).map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(n => ({ v: n, l: n }))].map(x => ({ ...x, selected: x.v === this.state.repBrand })),
+      repStockSort: this.state.repStockSort, onRepStockSort: (e) => this.setState({ repStockSort: e.target.value }),
+      repStockSortOpts: [{ v: 'value', l: 'Stock value (highest)' }, { v: 'qty', l: 'Quantity (most)' }, { v: 'margin', l: 'Profit % (highest)' }, { v: 'name', l: 'Product name' }, { v: 'expiry', l: 'Expiry (soonest)' }].map(x => ({ ...x, selected: x.v === this.state.repStockSort })),
+      repSalesBg: this.state.repType === 'sales' ? '#461610' : 'transparent', repSalesColor: this.state.repType === 'sales' ? '#FDF9F4' : '#5C554B',
       repPurchBg: this.state.repType === 'purchases' ? '#461610' : 'transparent', repPurchColor: this.state.repType === 'purchases' ? '#FDF9F4' : '#5C554B',
       repGoSales: () => this.setState({ repType: 'sales' }), repGoPurch: () => this.setState({ repType: 'purchases' }),
       repFrom: this.state.repFrom, repTo: this.state.repTo,
@@ -6692,7 +6753,7 @@ class Component extends DCLogic {
       repSupOpts: [{ v: 'all', l: 'All suppliers' }, ...[...new Set([...supNamesList, ...(this.state.dbPOs || []).map(x => x.supplier), ...(this.state.dbGRNs || []).map(x => x.supplier)].filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(n => ({ v: n, l: n }))].map(x => ({ ...x, selected: x.v === this.state.repSup })),
       repPay: this.state.repPay, onRepPay: (e) => this.setState({ repPay: e.target.value }),
       repPayOpts: [{ v: 'all', l: 'All' }, { v: 'cash', l: 'Cash' }, { v: 'card', l: 'Card' }, { v: 'credit', l: 'Credit' }, { v: 'paid', l: 'Paid' }, { v: 'pending', l: 'Pending' }].map(x => ({ ...x, selected: x.v === this.state.repPay })),
-      repClear: () => this.setState({ repFrom: '', repTo: '', repPlat: 'all', repStatus: 'all', repPayStatus: 'all', repMethod: 'all', repKind: 'all', repSup: 'all', repPay: 'all' }),
+      repClear: () => this.setState({ repFrom: '', repTo: '', repPlat: 'all', repStatus: 'all', repPayStatus: 'all', repMethod: 'all', repKind: 'all', repSup: 'all', repPay: 'all', repStock: 'in', repBrand: 'all', repStockSort: 'value' }),
       ...(tab === 'reports' ? (() => {
         const rd = this.reportData(), LIMIT = 500;
         return {

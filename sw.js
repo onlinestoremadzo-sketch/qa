@@ -4,7 +4,7 @@
 const SHELL = 'madzo-shell-v3';
 const RUNTIME = 'madzo-rt-v3';
 const OFFLINE = 'offline.html';
-const PRECACHE = [OFFLINE, 'index.html', 'admin.html', 'accounts.html', 'support.js', 'image-slot.js',
+const PRECACHE = [OFFLINE, 'index.html', 'admin.html', 'admin-nav.js', 'accounts.html', 'support.js', 'image-slot.js',
   'supabase-config.js', 'offline-sync.js', 'manifest.webmanifest', 'admin.webmanifest', 'icon-192.png', 'icon-512.png'];
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

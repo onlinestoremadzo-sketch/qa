@@ -1271,7 +1271,10 @@ class Component extends DCLogic {
     const si = this.state.siteImages || {};
     // Only ever show a real uploaded photo — never the old bundled sample art, even
     // for a moment while this loads. Nothing set yet just shows the empty placeholder.
-    const sImg = (k) => si[k] || '';
+    // The hero video uploaded before 16 Dec 2026 is also kept in the website files (assets/hero.mp4), so
+    // visitors load it from GitHub instead of using up the Supabase free bandwidth. A newer upload is used as-is.
+    const localCopy = (u) => { const m = String(u || '').match(/\/site-hero-(\d{13})\.(mp4|webm|mov)(\?|#|$)/i); return m && Number(m[1]) < Date.UTC(2026, 11, 16) ? 'assets/hero.mp4' : u; };
+    const sImg = (k) => (k === 'hero' ? localCopy(si[k]) : si[k]) || '';
 
     const headerBg = String(this.props.headerColor ?? '#461610');
     const headerBgDark = this.darken(headerBg, 0.82);

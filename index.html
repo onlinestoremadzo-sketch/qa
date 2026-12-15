@@ -48,6 +48,7 @@
     .madzo-ticker:hover .madzo-ticker-track { animation-play-state: paused; }
     .madzo-ticker-dot { color: #B08A7E; font-size: 11px; }
     .madzo-ticker-hot { color: #B3261E; }
+    .madzo-flag { width: 25px; height: 10px; display: inline-block; vertical-align: -1px; margin-inline-end: 7px; border-radius: 1.5px; box-shadow: 0 0 0 .5px rgba(0,0,0,.15); }
     [dir=rtl] .madzo-ticker-track { animation-name: madzoTickerRtl; }
     @keyframes madzoTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     @keyframes madzoTickerRtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
@@ -166,10 +167,10 @@
     <div class="madzo-ticker" role="region" aria-label="Store announcements">
       <div class="madzo-ticker-track">
         <span class="madzo-ticker-item">{{ t.announce2 }}</span><span class="madzo-ticker-dot">✦</span>
-        <sc-if value="{{ promoActive }}" hint-placeholder-val="{{ false }}"><span class="madzo-ticker-item madzo-ticker-hot">{{ promoTicker }}</span><span class="madzo-ticker-dot">✦</span></sc-if>
+        <sc-if value="{{ promoActive }}" hint-placeholder-val="{{ false }}"><span class="madzo-ticker-item madzo-ticker-hot"><sc-if value="{{ promoFlag }}" hint-placeholder-val="{{ false }}"><svg class="madzo-flag" viewBox="0 0 28 11" aria-hidden="true"><rect width="28" height="11" fill="#8A1538"/><polygon fill="#fff" points="0,0 8,0 11,0.611 8,1.222 11,1.833 8,2.444 11,3.056 8,3.667 11,4.278 8,4.889 11,5.500 8,6.111 11,6.722 8,7.333 11,7.944 8,8.556 11,9.167 8,9.778 11,10.389 8,11.000 0,11"/></svg></sc-if>{{ promoTicker }}</span><span class="madzo-ticker-dot">✦</span></sc-if>
         <span class="madzo-ticker-item">{{ t.announce }}</span><span class="madzo-ticker-dot">✦</span>
         <span class="madzo-ticker-item" aria-hidden="true">{{ t.announce2 }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span>
-        <sc-if value="{{ promoActive }}" hint-placeholder-val="{{ false }}"><span class="madzo-ticker-item madzo-ticker-hot" aria-hidden="true">{{ promoTicker }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span></sc-if>
+        <sc-if value="{{ promoActive }}" hint-placeholder-val="{{ false }}"><span class="madzo-ticker-item madzo-ticker-hot" aria-hidden="true"><sc-if value="{{ promoFlag }}" hint-placeholder-val="{{ false }}"><svg class="madzo-flag" viewBox="0 0 28 11" aria-hidden="true"><rect width="28" height="11" fill="#8A1538"/><polygon fill="#fff" points="0,0 8,0 11,0.611 8,1.222 11,1.833 8,2.444 11,3.056 8,3.667 11,4.278 8,4.889 11,5.500 8,6.111 11,6.722 8,7.333 11,7.944 8,8.556 11,9.167 8,9.778 11,10.389 8,11.000 0,11"/></svg></sc-if>{{ promoTicker }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span></sc-if>
         <span class="madzo-ticker-item" aria-hidden="true">{{ t.announce }}</span><span class="madzo-ticker-dot" aria-hidden="true">✦</span>
       </div>
     </div>
@@ -920,7 +921,7 @@ class Component extends DCLogic {
   // Top-bar offer line, e.g. "🇶🇦 National Day Offer: 20% OFF orders of QAR 199+ · 15–20 Dec".
   promoText(p, lang) {
     const ar = lang === 'ar';
-    const flag = /national|الوطني/i.test((p.nameEn || '') + ' ' + (p.name || '')) ? '🇶🇦 ' : '';
+    const flag = '';   // the Qatar flag is drawn as a picture in the top bar (Windows can't show the flag emoji)
     const mEn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const mAr = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     const M = ar ? mAr : mEn;
@@ -1363,7 +1364,7 @@ class Component extends DCLogic {
       shopList, cartItems, cartCount,
       hasCart: cartCount > 0, cartEmpty: cartCount === 0,
       subtotalLabel: fmt(subtotal), totalLabel: fmt(grandTotal),
-      promoActive: !!promo, promoTicker: promo ? this.promoText(promo, lang, fmt) : '',
+      promoActive: !!promo, promoTicker: promo ? this.promoText(promo, lang, fmt) : '', promoFlag: !!promo && /national|الوطني/i.test((promo.nameEn || '') + ' ' + (promo.name || '')),
       promoApplied: promoOn, promoDiscLabel: '−' + fmt(promoDisc),
       promoDiscName: promo ? (lang === 'ar' ? 'وفّرت — ' : 'You save — ') + (promo.name || (lang === 'ar' ? 'العرض' : 'Offer')) + ' ' + promo.pct + '%' : '',
       promoShort: promoShort > 0,

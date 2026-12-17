@@ -5069,7 +5069,9 @@ class Component extends DCLogic {
     const T = [...(this._testSkus || [])];
     this.setState(s => ({ ts: { ...s.ts, busy: true, err: '', msg: '', confirm: false } }));
     try {
-      const del = async (table, col, vals) => { for (let i = 0; i < vals.length; i += 50) { const r = await sb.from(table).delete().in(col, vals.slice(i, i + 50)); if (r.error && !this.isMissingTable(r.error)) throw r.error; } };
+      // Supabase silently deletes nothing when a delete isn't allowed, so count what really went and report the rest.
+      const left = [];
+      const del = async (table, col, vals) => { let gone = 0; for (let i = 0; i < vals.length; i += 50) { const r = await sb.from(table).delete().in(col, vals.slice(i, i + 50)).select(col); if (r.error && !this.isMissingTable(r.error)) throw r.error; gone += (r.data || []).length; } if (table !== 'inventory_batches' && gone < vals.length) left.push((vals.length - gone) + ' ' + table.replace('_', ' ')); };
       await del('returns', 'id', d.returns.map(r => r.id));
       await del('orders', 'id', d.orders.map(r => r.id));
       await del('grn_entries', 'id', d.grns.map(r => r.id));
@@ -5079,7 +5081,8 @@ class Component extends DCLogic {
       for (const sku of T) await sb.from('products').update({ stock: 0 }).eq('sku', sku);
       this._test = {};
       await Promise.all([this.loadOrders(), this.loadPOs(), this.loadGRNs(), this.loadOMs(), this.loadReturns(), this.loadBatches(), this.loadProducts()]);
-      this.setState(s => ({ ts: { ...s.ts, busy: false, msg: 'Test data cleared. The test products are kept (with 0 stock) for next time.' } }));
+      if (left.length) this.setState(s => ({ ts: { ...s.ts, busy: false, err: 'Stock was cleared, but ' + left.join(', ') + ' could not be deleted — run madzo-update-34.sql in Supabase once, then press Clear test data again.' } }));
+      else this.setState(s => ({ ts: { ...s.ts, busy: false, msg: 'Test data cleared. The test products are kept (with 0 stock) for next time.' } }));
     } catch (e) { this.setState(s => ({ ts: { ...s.ts, busy: false, err: 'Could not clear everything: ' + (e.message || e) } })); }
   }
 

@@ -1686,7 +1686,7 @@
                 <sc-for list="{{ pagedGRNs }}" as="g" hint-placeholder-count="4">
                   <div class="madzo-prod-row" style="background: #FDF9F4; border: 1px solid #E7DECF; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;">
                     <div style="display: grid; grid-template-columns: 100px minmax(240px,2.4fr) minmax(110px,0.7fr) 100px 90px 70px 100px; gap: 10px; align-items: center; font-size: 13px; color: #2E2A26;">
-                      <span style="font-size: 12px; font-weight: 600; color: #8A7F70; overflow-wrap: anywhere; word-break: break-word; line-height: 1.25;">{{ g.id }}</span>
+                      <span style="font-size: 12px; font-weight: 600; color: #8A7F70; overflow-wrap: anywhere; word-break: break-word; line-height: 1.25;">{{ g.idShow }}</span>
                       <span style="font-weight: 600; overflow-wrap: anywhere; word-break: break-word; line-height: 1.25;">{{ g.invoice }}</span>
                       <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ g.supplier }}</span>
                       <span>{{ g.dateLabel }}</span>
@@ -2696,7 +2696,7 @@
           </div>
           <h2 style="font-size: 16px; font-weight: 600; margin: 24px 0 10px;">🧪 Test data</h2>
           <div style="background: #FDF9F4; border: 1px solid #E7DECF; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
-            <p style="margin: 0; font-size: 13px; color: #5C554B; line-height: 1.6;">Tick <strong>🧪 Test product</strong> on a product (Inventory → Edit) to try the shop safely. Test products are hidden from customers — open the shop as <strong>storemadzo.com/?test=1</strong> to see and buy them. Orders, purchases, returns and stock made only of test products never show in Sales, Purchase, Dashboard, Reports or Accounts — they're listed here instead.</p>
+            <p style="margin: 0; font-size: 13px; color: #5C554B; line-height: 1.6;">Tick <strong>🧪 Test product</strong> on a product (Inventory → Edit) to try the shop safely. Test products are hidden from customers — open the shop as <strong>storemadzo.com/?test=1</strong> to see and buy them. Orders, purchases, returns and stock made only of test products are marked <strong>🧪</strong> in Sales, Purchase and Reports. <strong>Clear test data</strong> removes them all.</p>
             <sc-if value="{{ tsNoProds }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #A9A091;">No test products yet.</p></sc-if>
             <sc-if value="{{ tsHasProds }}" hint-placeholder-val="{{ true }}">
               <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
@@ -3194,7 +3194,7 @@ class Component extends DCLogic {
           const rk = l.sku || l.name; const back = Math.min(q0, retQ[rk] || 0); if (back) retQ[rk] -= back;
           const q = q0 - back; if (!(q > 0)) return;
           const unitPaid = l.free ? 0 : ((Number(l.total) || 0) / q0) * scale;
-          const r = m[key] || (m[key] = { sku: (p && p.sku) || l.sku || '—', name: (p && p.name) || l.nameEn || l.name || '—', brand: (p && p.brand) || l.brand || '—', cat: p ? this.catLabel(p.catKey) : '—', buy: p ? Number(p.buyPrice) || 0 : 0, qty: 0, free: 0, rev: 0, orders: new Set() });
+          const r = m[key] || (m[key] = { sku: (p && p.sku) || l.sku || '—', name: (p && p.test ? '🧪 ' : '') + ((p && p.name) || l.nameEn || l.name || '—'), brand: (p && p.brand) || l.brand || '—', cat: p ? this.catLabel(p.catKey) : '—', buy: p ? Number(p.buyPrice) || 0 : 0, qty: 0, free: 0, rev: 0, orders: new Set() });
           r.qty += q; if (l.free) r.free += q; r.rev += unitPaid * q; r.orders.add(o.id);
         });
       });
@@ -3227,7 +3227,7 @@ class Component extends DCLogic {
       // stock on hand right now, valued at the product's buy price (cost) and sell price
       const exp = {};
       (st.dbBatches || []).forEach(b => { if (b.sku && b.expiry && (Number(b.qty) || 0) > 0 && (!exp[b.sku] || b.expiry < exp[b.sku])) exp[b.sku] = b.expiry; });
-      let rows = (st.dbProducts || []).filter(p => !p.test).map(p => {
+      let rows = (st.dbProducts || []).map(p => {
         const tracked = p.stock !== null && p.stock !== undefined && p.stock !== '';
         const qty = tracked ? Math.max(0, Number(p.stock) || 0) : 0;
         const buy = Number(p.buyPrice) || 0, sell = Number(p.price) || 0;
@@ -3247,7 +3247,7 @@ class Component extends DCLogic {
         type: 'stock', title: 'Stock report',
         head: [A('SKU'), A('Product'), A('Brand'), A('Category'), R('In stock'), R('Buy price'), R('Sell price'), R('Profit / unit'), R('Profit %'), R('Stock value (cost)'), R('Stock value (sell)'), A('Expiry')],
         grid: '90px minmax(170px,1.6fr) minmax(90px,.8fr) minmax(90px,.8fr) 70px 85px 85px 90px 70px 110px 110px 70px',
-        cells: rows.map(r => [A(r.p.sku), { ...A(r.p.name), w: 600 }, A(r.p.brand || '—'), A(r.cat), R(r.tracked ? String(r.qty) : 'Not tracked'),
+        cells: rows.map(r => [A(r.p.sku), { ...A((r.p.test ? '🧪 ' : '') + r.p.name), w: 600 }, A(r.p.brand || '—'), A(r.cat), R(r.tracked ? String(r.qty) : 'Not tracked'),
           R(r.buy > 0 ? money(r.buy) : '—'), R(r.sell > 0 ? money(r.sell) : '—'), R(r.buy > 0 && r.sell > 0 ? money(r.unit) : '—'), R(r.pct == null ? '—' : Math.round(r.pct) + '%'),
           { ...R(r.buy > 0 ? money(r.costVal) : '—'), w: 600 }, R(money(r.sellVal)), A(expTxt(r.expiry))]),
         tiles: [
@@ -3263,10 +3263,10 @@ class Component extends DCLogic {
     if (st.repType === 'purchases') {
       const rows = [];
       (st.dbGRNs || []).forEach(g => {
-        rows.push({ day: g.date || this.qDayOf(g.ts), kind: 'grn', kindLabel: 'GRN entry', ref: g.id + (g.invoice ? ' · ' + g.invoice : '') + (g.currency && g.currency !== 'QAR' ? ' · ' + Number(g.totalOrig || 0).toFixed(2) + ' ' + g.currency : ''), supplier: g.supplier || '—', pay: this.repLabel(g.payMode), payKey: String(g.payMode || '').toLowerCase(), amt: Number(g.total) || 0 });
+        rows.push({ day: g.date || this.qDayOf(g.ts), kind: 'grn', kindLabel: 'GRN entry', ref: (g.isTestRec ? '🧪 ' : '') + g.id + (g.invoice ? ' · ' + g.invoice : '') + (g.currency && g.currency !== 'QAR' ? ' · ' + Number(g.totalOrig || 0).toFixed(2) + ' ' + g.currency : ''), supplier: g.supplier || '—', pay: this.repLabel(g.payMode), payKey: String(g.payMode || '').toLowerCase(), amt: Number(g.total) || 0 });
       });
       (st.dbReturns || []).filter(x => x.kind === 'purchase').forEach(x => {
-        rows.push({ day: x.date || this.qDayOf(x.ts), kind: 'return', kindLabel: 'Purchase return', ref: x.id + ' · ' + x.ref, supplier: x.party || '—', pay: x.paid ? 'Credited' : 'Credit note', payKey: x.paid ? 'paid' : 'pending', amt: -x.total });
+        rows.push({ day: x.date || this.qDayOf(x.ts), kind: 'return', kindLabel: 'Purchase return', ref: (x.isTestRec ? '🧪 ' : '') + x.id + ' · ' + x.ref, supplier: x.party || '—', pay: x.paid ? 'Credited' : 'Credit note', payKey: x.paid ? 'paid' : 'pending', amt: -x.total });
       });
       const out = rows
         .filter(r => inRange(r.day))
@@ -3308,7 +3308,7 @@ class Component extends DCLogic {
       type: 'sales', title: 'Sales report',
       head: [A('Date'), A('Time'), A('Order ID'), A('Customer'), A('Platform'), R('Total (QAR)'), A('Status'), A('Payment status'), A('Method')],
       grid: '100px 80px 90px minmax(150px,1.2fr) 120px 110px 100px 130px 110px',
-      cells: rows.map(r => [A(r.day), A(r.time), A(r.o.id), A(r.o.name || '—'), A(r.plat), { ...R(money(r.total) + (r.ret > 0 ? ' (−' + money(r.ret) + ' returned)' : '')), w: 600 }, A(({ full: 'Returned', partial: 'Partially returned' })[r.rs] || this.repLabel(r.status)), A(({ full: 'Cancelled', partial: 'Partially cancelled' })[r.rs] || this.repLabel(r.pay)), A(r.rs === 'full' ? 'Cancelled' : mLabel(r.method))]),
+      cells: rows.map(r => [A(r.day), A(r.time), A((r.o.isTestRec ? '🧪 ' : '') + r.o.id), A(r.o.name || '—'), A(r.plat), { ...R(money(r.total) + (r.ret > 0 ? ' (−' + money(r.ret) + ' returned)' : '')), w: 600 }, A(({ full: 'Returned', partial: 'Partially returned' })[r.rs] || this.repLabel(r.status)), A(({ full: 'Cancelled', partial: 'Partially cancelled' })[r.rs] || this.repLabel(r.pay)), A(r.rs === 'full' ? 'Cancelled' : mLabel(r.method))]),
       tiles: [
         { label: 'Orders', value: String(rows.length) }, { label: 'Total sales (after returns)', value: money(total) + ' QAR' }, { label: 'Sales returns', value: money(rows.reduce((a, r) => a + r.ret, 0)) + ' QAR' },
         { label: 'Paid', value: money(paid) + ' QAR' }, { label: 'Pending / unpaid', value: money(total - paid) + ' QAR' },
@@ -5017,8 +5017,8 @@ class Component extends DCLogic {
 
   // ---------- Test products ----------
   // A product ticked as "Test product" is for trying the shop out. Orders, purchases (PO / GRN / order monitoring),
-  // returns and stock movements made only of test products are kept out of every real list, report and the dashboard,
-  // and are listed in Settings → Test data instead, where they can be cleared in one go.
+  // returns and stock movements made only of test products are marked 🧪 wherever they're listed, and
+  // Settings → Test data clears them all in one go.
   setState(u, cb) { if (u && typeof u === 'object') u = this.testSplit(u); return super.setState(u, cb); }
   testSplit(u) {
     const KEYS = ['dbOrders', 'dbPOs', 'dbGRNs', 'dbOMs', 'dbReturns', 'dbBatches'];
@@ -5034,9 +5034,9 @@ class Component extends DCLogic {
       const testIds = new Set([].concat(...['dbOrders', 'dbPOs', 'dbGRNs', 'dbOMs'].map(x => (this._test[x] || []).map(r => r.id))));
       const real = [], test = [];
       this._raw[k].forEach(x => (this.isTestRec(k, x, T, testIds) ? test : real).push(x));
-      out[k] = real;
-      // lists saved back after an edit no longer hold the test rows — keep the ones we already know about
-      if (test.length || prodsIn || !Array.isArray(u[k])) this._test[k] = test;
+      test.forEach(x => { x.isTestRec = true; }); real.forEach(x => { if (x.isTestRec) x.isTestRec = false; });
+      out[k] = this._raw[k];          // test records stay in every list (marked 🧪), so they show in Sales, Purchase and Reports
+      this._test[k] = test;
     });
     return out;
   }
@@ -5598,7 +5598,7 @@ class Component extends DCLogic {
 
     const recentOrders = orders.slice(0, 6).map(o => ({
       name: o.name,
-      meta: o.id + ' · ' + new Date(o.ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Qatar' }),
+      meta: (o.isTestRec ? '🧪 ' : '') + o.id + ' · ' + new Date(o.ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Qatar' }),
       total: fmt(o.total),
       status: ({ full: 'Returned', partial: 'Partially returned' })[this.retState('sales', o.id)] || (o.status === 'new' ? 'New' : 'Delivered'),
       badgeBg: this.retState('sales', o.id) === 'full' ? '#F9E0DC' : this.retState('sales', o.id) === 'partial' ? '#F6E6D2' : (o.status === 'new' ? '#FBEFD4' : '#DDF0E2'),
@@ -5687,11 +5687,11 @@ class Component extends DCLogic {
       return {
         id: o.id,
         name: o.name,
-        metaId: o.id,
+        metaId: (o.isTestRec ? '🧪 ' : '') + o.id,
         dateLabel: new Date(o.ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Qatar' }),
         platform: platLabel(o),
         methodLabel: this.retState('sales', o.id) === 'full' ? 'Cancelled' : (({ cash: 'Cash', card: 'Card', credit: 'Credit', fawran: 'Fawran' })[o.payMethod] || '—'),
-        meta: o.id + ' · ' + new Date(o.ts).toLocaleDateString('en', { day: 'numeric', month: 'short' })
+        meta: (o.isTestRec ? '🧪 ' : '') + o.id + ' · ' + new Date(o.ts).toLocaleDateString('en', { day: 'numeric', month: 'short' })
           + (o.source && o.source !== 'storefront' ? ' · via ' + o.source : ''),
         itemCount: (o.lines || []).length + (((o.lines || []).length === 1) ? ' item' : ' items'),
         detailsOpen: !!(this.state.openOrderIds || {})[o.id],
@@ -6006,7 +6006,7 @@ class Component extends DCLogic {
         prow.items.every(it => it.desc && Number(it.qty) > 0 && (it.free || Number(it.unitPrice) > 0));
       return {
         supplier: prow.supplier || '—',
-        meta: prow.id + ' · ' + (prow.date || '—'),
+        meta: (prow.isTestRec ? '🧪 ' : '') + prow.id + ' · ' + (prow.date || '—'),
         statusLabel: sm.label, badgeBg: sm.bg, badgeColor: sm.color,
         paymentLabel: pm.label, paymentBg: pm.bg, paymentColor: pm.color,
         netAmount: (prow.type === 'return' ? '−' : '') + prow.netAmount.toFixed(2) + ' QAR',
@@ -6420,7 +6420,7 @@ class Component extends DCLogic {
       pagedOMs: omAll.slice((omPager.page - 1) * PAGE_SIZE, omPager.page * PAGE_SIZE).map(o => {
         const m = omMeta(o.status), late = !!o.expected && o.expected < omToday && (o.status === 'ordered' || o.status === 'processed' || o.status === 'shipped' || o.status === 'delayed');
         return {
-          id: o.id, invoice: o.invoice, source: o.source || '—', remarks: [o.remarks || '', (o.items || []).length ? (o.items.length + (o.items.length === 1 ? ' product' : ' products')) : '', (o.expenses || []).length ? 'Other expenses ' + o.expenses.reduce((a, x) => a + (Number(x.amount) || 0), 0).toFixed(2) + ' QAR' : ''].filter(Boolean).join(' · ') || '—', itemType: o.itemType || '—', offer: o.offer || '—', recvLabel: omDateLabel(o.received), si: String((/(\d+)$/.exec(o.id || '') || [])[1] ? parseInt(/(\d+)$/.exec(o.id)[1], 10) : ''), rowBg: (omAll.indexOf(o) % 2 === 0) ? '#FDF9F4' : '#F7F1FA',
+          id: o.id, invoice: (o.isTestRec ? '🧪 ' : '') + o.invoice, source: o.source || '—', remarks: [o.remarks || '', (o.items || []).length ? (o.items.length + (o.items.length === 1 ? ' product' : ' products')) : '', (o.expenses || []).length ? 'Other expenses ' + o.expenses.reduce((a, x) => a + (Number(x.amount) || 0), 0).toFixed(2) + ' QAR' : ''].filter(Boolean).join(' · ') || '—', itemType: o.itemType || '—', offer: o.offer || '—', recvLabel: omDateLabel(o.received), si: String((/(\d+)$/.exec(o.id || '') || [])[1] ? parseInt(/(\d+)$/.exec(o.id)[1], 10) : ''), rowBg: (omAll.indexOf(o) % 2 === 0) ? '#FDF9F4' : '#F7F1FA',
           dateLabel: omDateLabel(o.date), expLabel: omDateLabel(o.expected) + (late ? ' ⚠' : ''), expColor: late ? '#B03A2E' : '#2E2A26', expWeight: late ? '700' : '400',
           payLabel: ({ cash: 'Cash', card: 'Card', credit: 'Credit' })[o.payMode] || o.payMode, totalLabel: (o.currency && o.currency !== 'QAR') ? Number(o.totalOrig || 0).toFixed(2) + ' ' + o.currency + ' (≈ ' + Number(o.total || 0).toFixed(2) + ' QAR)' : Number(o.total || 0).toFixed(2) + ' QAR',
           status: o.status, badgeBg: m.bg, badgeColor: m.c, statusOptions: OM_STATUS.map(s => ({ v: s.v, l: s.l, selected: s.v === o.status })),
@@ -6588,7 +6588,7 @@ class Component extends DCLogic {
       pagedGRNs: grnAll.slice((grnPager.page - 1) * PAGE_SIZE, grnPager.page * PAGE_SIZE).map(g => {
         const open = !!(this.state.grnOpen || {})[g.id], confirming = this.state.grnConfirmDel === g.id;
         return {
-          id: g.id, invoice: g.invoice, supplier: g.supplier,
+          id: g.id, idShow: (g.isTestRec ? '🧪 ' : '') + g.id, invoice: g.invoice, supplier: g.supplier,
           dateLabel: g.date ? new Date(g.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—',
           payLabel: ({ cash: 'Cash', card: 'Card', credit: 'Credit' })[g.payMode] || g.payMode,
           itemCount: String((g.items || []).length), totalLabel: (g.currency && g.currency !== 'QAR' ? Number(g.totalOrig || 0).toFixed(2) + ' ' + g.currency + ' (≈ ' + Number(g.total || 0).toFixed(2) + ' QAR)' : Number(g.total || 0).toFixed(2) + ' QAR'),

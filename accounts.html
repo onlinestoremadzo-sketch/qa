@@ -498,8 +498,8 @@ class Component extends DCLogic {
     await Promise.all([this.loadOrdersDone, this.loadPOs(), this.loadGRNs(), this.loadReturns(), this.loadExpenses(), this.loadAccountSettings(), this.loadLedger()]);
   }
 
-  // Test products (Inventory → Edit → 🧪 Test product): orders, purchases and returns made only of
-  // test products are left out of the accounts. Loaded once and shared by the loaders below.
+  // Test products (Inventory → Edit → 🧪 Test product): orders and purchases made only of test
+  // products are marked 🧪 here. Loaded once and shared by the loaders below.
   testSkus() {
     if (!this._tsP) this._tsP = (async () => {
       try { const { data, error } = await window.getSupabase().from('products').select('sku').eq('is_test', true); return new Set(error ? [] : (data || []).map(p => p.sku)); }
@@ -516,8 +516,8 @@ class Component extends DCLogic {
       if (error) throw error;
       this._testIds = this._testIds || new Set();
       (data || []).forEach(o => { if (this.onlyTest(o.lines, T)) this._testIds.add(o.id); });
-      this.setState({ dbOrders: (data || []).filter(o => !this.onlyTest(o.lines, T)).map(o => ({
-        id: o.id, ts: new Date(o.created_at).getTime(), name: o.customer_name,
+      this.setState({ dbOrders: (data || []).map(o => ({
+        id: o.id, ts: new Date(o.created_at).getTime(), name: (this.onlyTest(o.lines, T) ? '🧪 ' : '') + (o.customer_name || ''),
         total: o.total || 0, expense: Number(o.expense) || 0, expenseType: o.expense_type || '', paymentStatus: o.payment_status || 'pending',
         platform: (!o.source || o.source === 'storefront') ? 'Website' : (o.source === 'manual' ? 'Manual' : o.source)
       })) });
@@ -529,9 +529,9 @@ class Component extends DCLogic {
       const sb = window.getSupabase();
       const [T, { data, error }] = await Promise.all([this.testSkus(), sb.from('purchase_orders').select('*').order('created_at', { ascending: false })]);
       if (error) throw error;
-      this.setState({ dbPOs: (data || []).filter(p => !this.onlyTest(p.items, T)).map(p => ({
+      this.setState({ dbPOs: (data || []).map(p => ({
         id: p.id, ts: new Date(p.created_at).getTime(), date: p.po_date,
-        supplier: p.supplier_name, status: p.status || 'draft',
+        supplier: (this.onlyTest(p.items, T) ? '🧪 ' : '') + (p.supplier_name || ''), status: p.status || 'draft',
         paymentStatus: p.payment_status || 'pending', netAmount: p.net_amount || 0
       })) });
     } catch (e) { console.warn('Madzo accounts: could not load purchase orders', e); }
@@ -542,7 +542,7 @@ class Component extends DCLogic {
       const [T, { data, error }] = await Promise.all([this.testSkus(), window.getSupabase().from('returns').select('*')]);
       if (error) { this.setState({ dbReturns: [] }); return; }
       await this.loadOrdersDone;
-      this.setState({ dbReturns: (data || []).filter(r => !this.onlyTest(r.items, T) && !(this._testIds && this._testIds.has(r.ref_id))).map(r => ({ id: r.id, kind: r.kind, ref: r.ref_id, total: Number(r.total) || 0, paid: r.paid !== false, ts: r.return_date ? new Date(r.return_date + 'T12:00:00').getTime() : new Date(r.created_at).getTime() })) });
+      this.setState({ dbReturns: (data || []).map(r => ({ id: r.id, kind: r.kind, ref: r.ref_id, total: Number(r.total) || 0, paid: r.paid !== false, ts: r.return_date ? new Date(r.return_date + 'T12:00:00').getTime() : new Date(r.created_at).getTime() })) });
     } catch (e) { /* returns are optional */ }
   }
   async loadGRNs() {
@@ -550,9 +550,9 @@ class Component extends DCLogic {
       const sb = window.getSupabase();
       const [T, { data, error }] = await Promise.all([this.testSkus(), sb.from('grn_entries').select('*').order('created_at', { ascending: false })]);
       if (error) { this.setState({ dbGRNs: [] }); return; }
-      this.setState({ dbGRNs: (data || []).filter(g => !this.onlyTest(g.items, T)).map(g => ({
+      this.setState({ dbGRNs: (data || []).map(g => ({
         id: g.id, ts: g.grn_date ? new Date(g.grn_date + 'T12:00:00').getTime() : new Date(g.created_at).getTime(), date: g.grn_date,
-        supplier: g.supplier_name || '', status: 'received', kind: 'GRN',
+        supplier: (this.onlyTest(g.items, T) ? '🧪 ' : '') + (g.supplier_name || ''), status: 'received', kind: 'GRN',
         // cash / card are paid at the time of receiving; credit stays unpaid
         paymentStatus: g.payment_mode === 'credit' ? 'pending' : 'paid', netAmount: Number(g.total_amount) || 0, expense: Number(g.expense) || 0, expenseType: g.expense_type || '', paidBy: g.paid_by_account || '', invoice: g.invoice_no || ''
       })) });

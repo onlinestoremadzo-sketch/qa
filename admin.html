@@ -565,6 +565,10 @@
                 <input type="checkbox" checked="{{ newProd.freeItem }}" onChange="{{ onNewFreeItem }}">
                 <span>🎁 Can be given as a free product <span style="color: #A9A091;">(it will appear in the Sales “Add free product” list)</span></span>
               </label>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5C554B; cursor: pointer;">
+                <input type="checkbox" checked="{{ newProd.test }}" onChange="{{ onNewTest }}">
+                <span>🧪 Test product <span style="color: #A9A091;">(for trying the shop: hidden from customers, kept out of sales, purchases and reports)</span></span>
+              </label>
               <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72;">Photo (optional)
                 <input type="file" accept="image/*" onChange="{{ onNewPhoto }}" style="font-size: 13px; color: #5C554B;">
                 <sc-if value="{{ newPhotoName }}" hint-placeholder-val="{{ false }}">
@@ -645,7 +649,7 @@
                       </label>
                     </div>
                     <span style="font-size: 12px; color: #857D72; word-break: break-word; line-height: 1.3;">{{ p.brand }}</span>
-                    <div style="font-size: 13.5px; color: #2E2A26; white-space: normal; word-break: break-word; line-height: 1.35;">{{ p.name }}<sc-if value="{{ p.statLine }}" hint-placeholder-val="{{ false }}"><div style="font-size: 11px; color: #A9A091; margin-top: 2px;">{{ p.statLine }}</div></sc-if><sc-if value="{{ p.freeItem }}" hint-placeholder-val="{{ false }}"> <span style="display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #DDF0E2; color: #1E8A4C; vertical-align: 1px; white-space: nowrap;" title="Available in the Sales free-product list">🎁 Free item</span></sc-if></div>
+                    <div style="font-size: 13.5px; color: #2E2A26; white-space: normal; word-break: break-word; line-height: 1.35;">{{ p.name }}<sc-if value="{{ p.statLine }}" hint-placeholder-val="{{ false }}"><div style="font-size: 11px; color: #A9A091; margin-top: 2px;">{{ p.statLine }}</div></sc-if><sc-if value="{{ p.freeItem }}" hint-placeholder-val="{{ false }}"> <span style="display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #DDF0E2; color: #1E8A4C; vertical-align: 1px; white-space: nowrap;" title="Available in the Sales free-product list">🎁 Free item</span></sc-if><sc-if value="{{ p.isTest }}" hint-placeholder-val="{{ false }}"> <span style="display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #E6E1F5; color: #5B45A8; vertical-align: 1px; white-space: nowrap;" title="Test product — hidden on the shop, kept out of reports">🧪 Test</span></sc-if></div>
                     <span style="font-size: 12px; color: #857D72; word-break: break-word; line-height: 1.3;">{{ p.mainName }}</span>
                     <span style="font-size: 12px; color: #857D72; word-break: break-word; line-height: 1.3;">{{ p.subName }}</span>
                     <span style="font-size: 12px; color: #857D72; word-break: break-word; line-height: 1.3;">{{ p.sub2Name }}</span>
@@ -722,6 +726,10 @@
                       <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5C554B; cursor: pointer; align-self: end; padding-bottom: 10px;">
                         <input type="checkbox" checked="{{ p.edFree }}" onChange="{{ p.onEdFree }}">
                         <span>🎁 Can be given as a free product</span>
+                      </label>
+                      <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5C554B; cursor: pointer; align-self: end; padding-bottom: 10px;">
+                        <input type="checkbox" checked="{{ p.edTest }}" onChange="{{ p.onEdTest }}">
+                        <span>🧪 Test product <span style="color: #A9A091;">(hidden on the shop; its sales &amp; purchases stay out of reports)</span></span>
                       </label>
                       <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5C554B; cursor: pointer; align-self: end; padding-bottom: 10px;">
                         <input type="checkbox" checked="{{ p.edOos }}" onChange="{{ p.onEdOos }}">
@@ -2686,6 +2694,38 @@
             <sc-if value="{{ prMsg }}" hint-placeholder-val="{{ false }}"><p style="color: #1E8A4C; font-size: 13px; margin: 0; text-align: center;">{{ prMsg }}</p></sc-if>
             <sc-if value="{{ prErr }}" hint-placeholder-val="{{ false }}"><p style="color: #C0392B; font-size: 13px; margin: 0; text-align: center;">{{ prErr }}</p></sc-if>
           </div>
+          <h2 style="font-size: 16px; font-weight: 600; margin: 24px 0 10px;">🧪 Test data</h2>
+          <div style="background: #FDF9F4; border: 1px solid #E7DECF; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px;">
+            <p style="margin: 0; font-size: 13px; color: #5C554B; line-height: 1.6;">Tick <strong>🧪 Test product</strong> on a product (Inventory → Edit) to try the shop safely. Test products are hidden from customers — open the shop as <strong>storemadzo.com/?test=1</strong> to see and buy them. Orders, purchases, returns and stock made only of test products never show in Sales, Purchase, Dashboard, Reports or Accounts — they're listed here instead.</p>
+            <sc-if value="{{ tsNoProds }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #A9A091;">No test products yet.</p></sc-if>
+            <sc-if value="{{ tsHasProds }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72; flex: 2 1 220px; min-width: 0;">Test product
+                  <select onChange="{{ onTsSku }}" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 14px; outline: none; min-width: 0;"><sc-for list="{{ tsProds }}" as="o" hint-placeholder-count="1"><option value="{{ o.v }}" selected="{{ o.selected }}">{{ o.label }}</option></sc-for></select></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #857D72; flex: 1 1 90px;">Add stock
+                  <input value="{{ tsQty }}" onChange="{{ onTsQty }}" inputmode="numeric" placeholder="e.g. 5" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 11px 13px; font-size: 14px; outline: none; min-width: 0;"></label>
+                <button onClick="{{ addTestStock }}" disabled="{{ tsBusy }}" style="background: #461610; color: #FDF9F4; border: none; border-radius: 999px; padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer;">Add test stock</button>
+              </div>
+            </sc-if>
+            <div style="font-size: 13px; color: #2E2A26;"><strong>Test records:</strong> {{ tsSummary }}</div>
+            <sc-if value="{{ tsHasOrders }}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: #5C554B;"><sc-for list="{{ tsOrders }}" as="o" hint-placeholder-count="2"><span>🧾 {{ o.label }}</span></sc-for></div>
+            </sc-if>
+            <sc-if value="{{ tsAny }}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{ tsNotConfirm }}" hint-placeholder-val="{{ true }}"><button onClick="{{ tsAskClear }}" style="background: none; border: 1px solid #B3261E; color: #B3261E; border-radius: 999px; padding: 11px; font-size: 14px; font-weight: 600; cursor: pointer;">Clear test data</button></sc-if>
+              <sc-if value="{{ tsConfirm }}" hint-placeholder-val="{{ false }}">
+                <div style="background: #FBEAEA; border: 1px solid #E8B4B0; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: #7A1F1A;">
+                  <span>This permanently deletes the test records above and sets the test products' stock back to 0. Real orders and products are not touched.</span>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button onClick="{{ tsDoClear }}" disabled="{{ tsBusy }}" style="background: #B3261E; color: #fff; border: none; border-radius: 999px; padding: 9px 18px; font-size: 13.5px; font-weight: 600; cursor: pointer;">Yes, clear test data</button>
+                    <button onClick="{{ tsCancelClear }}" style="background: none; border: 1px solid #D8CCBC; color: #5C554B; border-radius: 999px; padding: 9px 18px; font-size: 13.5px; cursor: pointer;">Cancel</button>
+                  </div>
+                </div>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{ tsMsg }}" hint-placeholder-val="{{ false }}"><p style="color: #1E8A4C; font-size: 13px; margin: 0;">{{ tsMsg }}</p></sc-if>
+            <sc-if value="{{ tsErr }}" hint-placeholder-val="{{ false }}"><p style="color: #C0392B; font-size: 13px; margin: 0;">{{ tsErr }}</p></sc-if>
+          </div>
           <div style="background: #F6EDDB; border: 1px solid #E0C9A2; border-radius: 14px; padding: 14px 18px; margin-top: 16px; color: #7A5F27; font-size: 13px; line-height: 1.6;">
             Password &amp; login are managed in the Supabase dashboard (Authentication → Users) — reset the owner password there.
           </div>
@@ -3187,7 +3227,7 @@ class Component extends DCLogic {
       // stock on hand right now, valued at the product's buy price (cost) and sell price
       const exp = {};
       (st.dbBatches || []).forEach(b => { if (b.sku && b.expiry && (Number(b.qty) || 0) > 0 && (!exp[b.sku] || b.expiry < exp[b.sku])) exp[b.sku] = b.expiry; });
-      let rows = (st.dbProducts || []).map(p => {
+      let rows = (st.dbProducts || []).filter(p => !p.test).map(p => {
         const tracked = p.stock !== null && p.stock !== undefined && p.stock !== '';
         const qty = tracked ? Math.max(0, Number(p.stock) || 0) : 0;
         const buy = Number(p.buyPrice) || 0, sell = Number(p.price) || 0;
@@ -4246,7 +4286,7 @@ class Component extends DCLogic {
         mainCat: p.main_category || 'cosmetics', catKey: p.category,
         brand: p.brand || '', desc: p.description || '', descAr: p.description_ar || '',
         price: p.price, stock: p.stock, img: p.image_url, active: p.active !== false,
-        cat2: p.category2 || '', buyPrice: Number(p.buy_price) || 0, compare: Number(p.compare_price) || 0, expiry: p.expiry_date || '', freeItem: p.free_item === true, oos: p.out_of_stock === true
+        cat2: p.category2 || '', buyPrice: Number(p.buy_price) || 0, compare: Number(p.compare_price) || 0, expiry: p.expiry_date || '', freeItem: p.free_item === true, oos: p.out_of_stock === true, test: p.is_test === true
       })) });
     } catch (e) { console.warn('Madzo admin: could not load products', e); }
   }
@@ -4403,7 +4443,7 @@ class Component extends DCLogic {
   }
 
   // true when a save failed only because madzo-products-v2.sql hasn't been run yet
-  needsSql(err) { return /buy_price|compare_price|expiry_date|category2|subcategories2|free_item|payment_method|show_on_front|out_of_stock/.test((err && err.message) || ''); }
+  needsSql(err) { return /is_test|buy_price|compare_price|expiry_date|category2|subcategories2|free_item|payment_method|show_on_front|out_of_stock/.test((err && err.message) || ''); }
 
   esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -4975,6 +5015,74 @@ class Component extends DCLogic {
     } catch (e) { console.warn('Madzo admin: could not load settings', e); }
   }
 
+  // ---------- Test products ----------
+  // A product ticked as "Test product" is for trying the shop out. Orders, purchases (PO / GRN / order monitoring),
+  // returns and stock movements made only of test products are kept out of every real list, report and the dashboard,
+  // and are listed in Settings → Test data instead, where they can be cleared in one go.
+  setState(u, cb) { if (u && typeof u === 'object') u = this.testSplit(u); return super.setState(u, cb); }
+  testSplit(u) {
+    const KEYS = ['dbOrders', 'dbPOs', 'dbGRNs', 'dbOMs', 'dbReturns', 'dbBatches'];
+    const prodsIn = Array.isArray(u.dbProducts);
+    if (!prodsIn && !KEYS.some(k => Array.isArray(u[k]))) return u;
+    this._raw = this._raw || {}; this._test = this._test || {};
+    if (prodsIn) this._testSkus = new Set(u.dbProducts.filter(p => p.test).map(p => p.sku));
+    const T = this._testSkus || new Set();
+    const out = { ...u };
+    KEYS.forEach(k => {
+      if (Array.isArray(u[k])) this._raw[k] = u[k];
+      if (!(Array.isArray(u[k]) || prodsIn) || !this._raw[k]) return;
+      const testIds = new Set([].concat(...['dbOrders', 'dbPOs', 'dbGRNs', 'dbOMs'].map(x => (this._test[x] || []).map(r => r.id))));
+      const real = [], test = [];
+      this._raw[k].forEach(x => (this.isTestRec(k, x, T, testIds) ? test : real).push(x));
+      out[k] = real;
+      // lists saved back after an edit no longer hold the test rows — keep the ones we already know about
+      if (test.length || prodsIn || !Array.isArray(u[k])) this._test[k] = test;
+    });
+    return out;
+  }
+  isTestRec(k, x, T, testIds) {
+    if (!T.size || !x) return false;
+    if (k === 'dbBatches') return T.has(x.sku);
+    if (k === 'dbReturns' && testIds.has(x.ref)) return true;
+    const items = (k === 'dbOrders' ? x.lines : x.items) || [];
+    const skus = items.map(i => i && i.sku).filter(Boolean);
+    return skus.length > 0 && skus.every(sk => T.has(sk));
+  }
+  testData() {
+    const t = this._test || {};
+    return { orders: t.dbOrders || [], pos: t.dbPOs || [], grns: t.dbGRNs || [], oms: t.dbOMs || [], returns: t.dbReturns || [], batches: t.dbBatches || [] };
+  }
+  async addTestStock() {
+    const ts = this.state.ts || {};
+    const sku = ts.sku || ((this.state.dbProducts || []).find(p => p.test) || {}).sku;
+    const qty = Math.round(Number(ts.qty));
+    if (!sku) { this.setState(s => ({ ts: { ...s.ts, err: 'Tick "Test product" on a product first (Inventory → Edit).', msg: '' } })); return; }
+    if (!(qty > 0)) { this.setState(s => ({ ts: { ...s.ts, err: 'Enter how many to add.', msg: '' } })); return; }
+    this.setState(s => ({ ts: { ...s.ts, busy: true, err: '', msg: '' } }));
+    const { error } = await window.getSupabase().from('inventory_batches').insert({ sku, quantity: qty, buying_price: 0, selling_price: 0, received_date: this.localDay(), notes: 'TEST stock' });
+    if (error) { this.setState(s => ({ ts: { ...s.ts, busy: false, err: 'Could not add stock: ' + error.message } })); return; }
+    await Promise.all([this.loadBatches(), this.loadProducts()]);
+    this.setState(s => ({ ts: { ...s.ts, busy: false, qty: '', msg: qty + ' added to ' + sku + '. It can now be bought on the shop.' } }));
+  }
+  async clearTestData() {
+    const d = this.testData(), sb = window.getSupabase();
+    const T = [...(this._testSkus || [])];
+    this.setState(s => ({ ts: { ...s.ts, busy: true, err: '', msg: '', confirm: false } }));
+    try {
+      const del = async (table, col, vals) => { for (let i = 0; i < vals.length; i += 50) { const r = await sb.from(table).delete().in(col, vals.slice(i, i + 50)); if (r.error && !this.isMissingTable(r.error)) throw r.error; } };
+      await del('returns', 'id', d.returns.map(r => r.id));
+      await del('orders', 'id', d.orders.map(r => r.id));
+      await del('grn_entries', 'id', d.grns.map(r => r.id));
+      await del('purchase_orders', 'id', d.pos.map(r => r.id));
+      await del('order_monitor', 'id', d.oms.map(r => r.id));
+      await del('inventory_batches', 'sku', T);          // every stock movement of the test products
+      for (const sku of T) await sb.from('products').update({ stock: 0 }).eq('sku', sku);
+      this._test = {};
+      await Promise.all([this.loadOrders(), this.loadPOs(), this.loadGRNs(), this.loadOMs(), this.loadReturns(), this.loadBatches(), this.loadProducts()]);
+      this.setState(s => ({ ts: { ...s.ts, busy: false, msg: 'Test data cleared. The test products are kept (with 0 stock) for next time.' } }));
+    } catch (e) { this.setState(s => ({ ts: { ...s.ts, busy: false, err: 'Could not clear everything: ' + (e.message || e) } })); }
+  }
+
   products() { return this.state.dbProducts; }
 
   slugify(name) {
@@ -5275,7 +5383,7 @@ class Component extends DCLogic {
         mainName: (mainCats.find(m => m.id === p.mainCat) || {}).name || p.mainCat || '—',
         subName: this.catLabel(p.catKey),
         hasPhoto: !!p.img,
-        sub2Id: p.cat2 || '', sub2Name: sub2Name(p.cat2) || '—', buyPrice: p.buyPrice || 0, freeItem: !!p.freeItem,
+        sub2Id: p.cat2 || '', sub2Name: sub2Name(p.cat2) || '—', buyPrice: p.buyPrice || 0, freeItem: !!p.freeItem, isTest: !!p.test,
         expKey: ex.key, expLabel: ex.label, expBg: ex.bg, expColor: ex.color, expTitle: ex.title,
         brand: p.brand || '—',
         img: p.img || '',
@@ -5315,7 +5423,7 @@ class Component extends DCLogic {
             id: p.sku, name: p.name || '', nameAr: p.nameAr || '',
             mainCat: p.mainCat || 'cosmetics', cat: p.catKey || 'skincare', cat2: p.cat2 || '',
             brand: p.brand || '', desc: p.desc || '', descAr: p.descAr || '',
-            buyPrice: p.buyPrice ? String(p.buyPrice) : '', price: (p.price == null ? '' : String(p.price)), compare: p.compare ? String(p.compare) : '', expiry: this.dateToExp(p.expiry), freeItem: !!p.freeItem, oos: !!p.oos
+            buyPrice: p.buyPrice ? String(p.buyPrice) : '', price: (p.price == null ? '' : String(p.price)), compare: p.compare ? String(p.compare) : '', expiry: this.dateToExp(p.expiry), freeItem: !!p.freeItem, oos: !!p.oos, test: !!p.test
           }
         }),
         edId: d.id || '', onEdId: setDraft('id'),
@@ -5336,6 +5444,7 @@ class Component extends DCLogic {
         edCompare: d.compare || '', onEdCompare: setDraft('compare'),
         edExpiry: d.expiry || '', onEdExpiry: (e) => { const v = this.fmtExpiryInput(e.target.value); this.setState(s => ({ editDraft: { ...s.editDraft, expiry: v }, editError: '' })); },
         edOos: !!d.oos, onEdOos: (e) => { const on = !!e.target.checked; this.setState(s => ({ editDraft: { ...s.editDraft, oos: on }, editError: '' })); },
+        edTest: !!d.test, onEdTest: (e) => { const on = !!e.target.checked; this.setState(s => ({ editDraft: { ...s.editDraft, test: on }, editError: '' })); },
         edFree: !!d.freeItem, onEdFree: (e) => { const on = !!e.target.checked; this.setState(s => ({ editDraft: { ...s.editDraft, freeItem: on }, editError: '' })); },
         edBrand: d.brand || '', onEdBrand: setDraft('brand'),
         edName: d.name || '', onEdName: setDraft('name'),
@@ -5400,6 +5509,7 @@ class Component extends DCLogic {
           if (expDate === false) { this.setState({ savingEditSku: null, editError: 'Expiry must be mm/yy, for example 08/27.' }); return; }
           if (!!dr.freeItem !== !!p.freeItem) patch.free_item = !!dr.freeItem;
           if (!!dr.oos !== !!p.oos) patch.out_of_stock = !!dr.oos;
+          if (!!dr.test !== !!p.test) patch.is_test = !!dr.test;
           if ((expDate || '') !== (p.expiry || '')) patch.expiry_date = expDate;
           const { error } = await window.getSupabase().from('products').update(patch).eq('sku', p.sku);
           this.setState({ savingEditSku: null });
@@ -6061,7 +6171,7 @@ class Component extends DCLogic {
           id: p.sku, name: p.name || '', nameAr: p.nameAr || '',
           mainCat: p.mainCat || 'cosmetics', cat: p.catKey || 'skincare', cat2: p.cat2 || '',
           brand: p.brand || '', desc: p.desc || '', descAr: p.descAr || '',
-          buyPrice: p.buyPrice ? String(p.buyPrice) : '', price: (p.price == null ? '' : String(p.price)), compare: p.compare ? String(p.compare) : '', expiry: this.dateToExp(p.expiry), freeItem: !!p.freeItem, oos: !!p.oos
+          buyPrice: p.buyPrice ? String(p.buyPrice) : '', price: (p.price == null ? '' : String(p.price)), compare: p.compare ? String(p.compare) : '', expiry: this.dateToExp(p.expiry), freeItem: !!p.freeItem, oos: !!p.oos, test: !!p.test
         }
       }, () => window.scrollTo(0, 0));
       flash('Product ' + p.sku + ' already exists — opened for editing.');
@@ -7088,6 +7198,7 @@ class Component extends DCLogic {
         if (cmpNew > 0) row.compare_price = cmpNew;
         if (expiry) row.expiry_date = expiry;
         if (np.freeItem) row.free_item = true;
+        if (np.test) row.is_test = true;
         const { error } = await window.getSupabase().from('products').insert(row);
         if (error) { this.setState({ savingProd: false, newProdError: this.needsSql(error) ? 'Buy price, discount price, expiry and Sub category II need a one-time database update — run madzo-products-v2.sql and madzo-update-9.sql in Supabase, then save again.' : error.message }); return; }
         if (this.state.newProdFile) await this.uploadProductImage(sku, this.state.newProdFile);
@@ -7155,6 +7266,7 @@ class Component extends DCLogic {
       // ---- add-product form extras ----
       quickCatOpen: !!this.state.catForm && !!this.state.catForm.quick,
       quickCatTitle: this.state.catForm ? ({ main: 'New category', sub: 'New sub category under ' + mainName(this.state.catForm.main), sub2: 'New sub category II under ' + ((subCats.find(x => x.id === this.state.catForm.sub) || {}).name || '—') }[this.state.catForm.kind] || '') : '',
+      onNewTest: (e) => { const on = !!e.target.checked; this.setState(s => ({ newProd: { ...s.newProd, test: on } })); },
       onNewFreeItem: (e) => { const on = !!e.target.checked; this.setState(s => ({ newProd: { ...s.newProd, freeItem: on } })); },
       onNewExpiry: (e) => this.setState(s => ({ newProd: { ...s.newProd, expiry: e.target.value } })),
       onNewPhoto: (e) => { const f = e.target.files && e.target.files[0]; this.setState({ newProdFile: f || null }); },
@@ -7383,6 +7495,29 @@ class Component extends DCLogic {
       cancelImport: () => this.setState({ imp: null, impFail: '' }), runImport: () => this.runImport(),
       onSetFb: (e) => this.setState({ setFb: e.target.value, savedMsg: false, setErr: '' }),
       onSetIg: (e) => this.setState({ setIg: e.target.value, savedMsg: false, setErr: '' }),
+      ...(() => {
+        // Settings → Test data
+        const ts = this.state.ts || {}, d = this.testData();
+        const tProds = (this.state.dbProducts || []).filter(p => p.test);
+        const fmtDay = (t) => t ? new Date(t).toLocaleDateString('en-GB', { timeZone: 'Asia/Qatar' }) : '';
+        const purch = d.pos.length + d.grns.length + d.oms.length;
+        const any = d.orders.length + purch + d.returns.length + d.batches.length > 0;
+        return {
+          tsHasProds: tProds.length > 0, tsNoProds: tProds.length === 0,
+          tsProds: tProds.map(p => ({ key: p.sku, label: p.sku + ' · ' + p.name + ' — stock ' + (p.stock == null ? 0 : p.stock), v: p.sku, selected: p.sku === (ts.sku || (tProds[0] || {}).sku) })),
+          tsQty: ts.qty || '', onTsQty: (e) => { const v = e.target.value; this.setState(s => ({ ts: { ...s.ts, qty: v, err: '', msg: '' } })); },
+          onTsSku: (e) => { const v = e.target.value; this.setState(s => ({ ts: { ...s.ts, sku: v, err: '', msg: '' } })); },
+          addTestStock: () => this.addTestStock(),
+          tsOrders: d.orders.map(o => ({ key: o.id, label: o.id + ' · ' + fmtDay(o.ts) + ' · ' + (o.name || '') + ' · ' + this.repMoney(o.total) + ' QAR' })),
+          tsHasOrders: d.orders.length > 0,
+          tsSummary: d.orders.length + ' order' + (d.orders.length === 1 ? '' : 's') + ' · ' + purch + ' purchase' + (purch === 1 ? '' : 's') + ' (PO / GRN / order monitoring) · ' + d.returns.length + ' return' + (d.returns.length === 1 ? '' : 's') + ' · ' + d.batches.length + ' stock movement' + (d.batches.length === 1 ? '' : 's'),
+          tsAny: any, tsBusy: !!ts.busy, tsConfirm: !!ts.confirm, tsNotConfirm: !ts.confirm,
+          tsAskClear: () => this.setState(s => ({ ts: { ...s.ts, confirm: true, err: '', msg: '' } })),
+          tsCancelClear: () => this.setState(s => ({ ts: { ...s.ts, confirm: false } })),
+          tsDoClear: () => this.clearTestData(),
+          tsMsg: ts.msg || '', tsErr: ts.err || ''
+        };
+      })(),
       ...(() => {
         const pr = this.state.pr || {};
         const setPr = (k, isBox) => (e) => { const v = isBox ? !!e.target.checked : e.target.value; this.setState(s => ({ pr: { ...(s.pr || {}), [k]: v }, prMsg: '', prErr: '' })); };

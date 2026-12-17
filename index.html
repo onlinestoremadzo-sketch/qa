@@ -885,7 +885,10 @@ class Component extends DCLogic {
       const sb = window.getSupabase();
       const { data, error } = await sb.from('products').select('*').eq('active', true).order('created_at', { ascending: true });
       if (error) throw error;
-      this.setState({ dbProducts: (data || []).map(p => ({
+      // Test products (ticked in admin) are hidden from customers. Open the shop as storemadzo.com/?test=1 to see and buy them.
+      let testMode = false;
+      try { if (/[?&]test=1\b/.test(location.search)) sessionStorage.setItem('madzo-test', '1'); testMode = sessionStorage.getItem('madzo-test') === '1'; } catch (e) { testMode = /[?&]test=1\b/.test(location.search); }
+      this.setState({ dbProducts: (data || []).filter(p => testMode || p.is_test !== true).map(p => ({
         sku: p.sku, mainCat: p.main_category || 'cosmetics', cat: p.category, cat2: p.category2 || '', price: p.price, compare: p.compare_price, stock: p.stock, oos: p.out_of_stock === true,
         name: p.name, nameAr: p.name_ar || p.name, img: p.image_url, created: p.created_at || '',
         brand: p.brand || '', desc: p.description || '', descAr: p.description_ar || p.description || ''

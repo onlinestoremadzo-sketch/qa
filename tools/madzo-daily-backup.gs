@@ -34,6 +34,8 @@ const TABLES = [
   ['Expenses', 'expenses'],
   ['Ledger accounts', 'ledger_accounts'],
   ['Ledger entries', 'ledger_entries'],
+  ['Partners', 'partners'],
+  ['Partner money', 'partner_entries'],
   ['Account settings', 'account_settings'],
   ['Settings', 'settings'],
   ['Site images', 'site_images'],

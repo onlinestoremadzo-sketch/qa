@@ -950,7 +950,7 @@
                   <input value="{{ noAdj }}" onChange="{{ noOnAdj }}" type="number" step="any" placeholder="e.g. -2 or 1.5" aria-label="Adjustment amount" style="width: 110px; background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 10px; font-size: 13.5px; outline: none; text-align: end;">
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
-                  <span style="font-size: 12.5px; color: #857D72;" title="Our own cost for this order (delivery, commission…). Never printed on the invoice — it goes to Accounts as an expense.">Our expense (not on invoice) QAR</span>
+                  <span style="font-size: 12.5px; color: #857D72;" title="Our own cost for this order (delivery, commission…). Never printed on the invoice — it goes to MGMT as an expense.">Our expense (not on invoice) QAR</span>
                   <input value="{{ noExpType }}" onChange="{{ noOnExpType }}" type="text" maxlength="40" placeholder="Type, e.g. Delivery" aria-label="Expense type" style="width: 150px; background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 10px; font-size: 13.5px; outline: none;">
                   <input value="{{ noExp }}" onChange="{{ noOnExp }}" type="number" min="0" step="any" placeholder="0" aria-label="Expense amount" style="width: 110px; background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 10px; font-size: 13.5px; outline: none; text-align: end;">
                 </div>
@@ -1161,7 +1161,7 @@
                   <input value="{{ o.edAdj }}" onChange="{{ o.edOnAdj }}" type="number" step="any" placeholder="e.g. -2 or 1.5" aria-label="Adjustment amount" style="width: 110px; background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 10px; font-size: 13.5px; outline: none; text-align: end;">
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end;">
-                  <span style="font-size: 12.5px; color: #857D72;" title="Our own cost for this order (delivery, commission…). Never printed on the invoice — it goes to Accounts as an expense.">Our expense (not on invoice) QAR</span>
+                  <span style="font-size: 12.5px; color: #857D72;" title="Our own cost for this order (delivery, commission…). Never printed on the invoice — it goes to MGMT as an expense.">Our expense (not on invoice) QAR</span>
                   <input value="{{ o.edExpType }}" onChange="{{ o.edOnExpType }}" type="text" maxlength="40" placeholder="Type, e.g. Delivery" aria-label="Expense type" style="width: 150px; background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 10px; font-size: 13.5px; outline: none;">
                   <input value="{{ o.edExp }}" onChange="{{ o.edOnExp }}" type="number" min="0" step="any" placeholder="0" aria-label="Expense amount" style="width: 110px; background: #FDF9F4; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 10px; font-size: 13.5px; outline: none; text-align: end;">
                 </div>
@@ -1662,7 +1662,7 @@
                 </div>
                 <div style="display: flex; justify-content: flex-end; font-size: 15px; font-weight: 700; color: #2E2A26;">Total: {{ grnTotal }}</div>
                 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #857D72;">
-                  <span title="Our own cost for this delivery (transport, clearing…). Not part of the supplier total and never printed — it goes to Accounts as an expense.">Our expense (not on invoice) QAR</span>
+                  <span title="Our own cost for this delivery (transport, clearing…). Not part of the supplier total and never printed — it goes to MGMT as an expense.">Our expense (not on invoice) QAR</span>
                   <input value="{{ grnD.expType }}" onChange="{{ onGrnExpType }}" type="text" maxlength="40" placeholder="Type, e.g. Delivery" aria-label="Expense type" style="width: 150px; background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 10px; font-size: 13.5px; outline: none;">
                   <input value="{{ grnD.exp }}" onChange="{{ onGrnExp }}" type="number" min="0" step="any" placeholder="0" aria-label="GRN expense amount" style="width: 110px; background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 10px; font-size: 13.5px; outline: none; text-align: end;">
                 </div>
@@ -1881,7 +1881,7 @@
                   <span style="font-size: 12.5px; color: #5C554B;">{{ omItemsNote }}</span>
                 </div>
 
-                <h3 style="font-size: 13.5px; font-weight: 600; margin: 6px 0 0; color: #2E2A26;">Other expenses <span style="font-weight: 400; color: #857D72; font-size: 12px;">(shipping, customs… in QAR — for monitoring only, not counted in Accounts until received through a GRN)</span></h3>
+                <h3 style="font-size: 13.5px; font-weight: 600; margin: 6px 0 0; color: #2E2A26;">Other expenses <span style="font-weight: 400; color: #857D72; font-size: 12px;">(shipping, customs… in QAR — for monitoring only, not counted in MGMT until received through a GRN)</span></h3>
                 <sc-for list="{{ omExps }}" as="ox" hint-placeholder-count="1">
                   <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                     <input value="{{ ox.type }}" onChange="{{ ox.onType }}" type="text" maxlength="40" placeholder="Type, e.g. Shipping" aria-label="Other expense type" style="width: 200px; max-width: 100%; background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 8px; padding: 7px 9px; font-size: 13px; outline: none;">
@@ -2889,7 +2889,8 @@ class Component extends DCLogic {
     this.state = {
       authChecked: false, authed: false,
       email: '', pin: '', loginError: false, loginErrorMsg: '',
-      tab: 'home',
+      // MGMT shows admin's Dashboard / Reports inside a frame: admin.html?embed=dash | ?embed=reports
+      tab: (typeof location !== 'undefined' && (/[?&]embed=(dash|reports)\b/.exec(location.search) || [])[1]) || 'home',
       savedMsg: false,
       setWa: '', setIg: '', setFb: '', setErr: '', bd: null, imp: null, impBusy: false, impMsg: '', impFail: '',
       showAddForm: false,
@@ -3494,7 +3495,7 @@ class Component extends DCLogic {
     } catch (e) { console.warn('Madzo admin: could not load purchase orders', e); }
   }
 
-  // People & companies (from Accounts) — used for the "Paid by" choice on GRN and purchase orders.
+  // People & companies (from MGMT) — used for the "Paid by" choice on GRN and purchase orders.
   async loadLedgerAccounts() {
     try {
       const { data, error } = await window.getSupabase().from('ledger_accounts').select('id,name,kind').order('name', { ascending: true });

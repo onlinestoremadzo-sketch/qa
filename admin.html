@@ -5236,9 +5236,14 @@ class Component extends DCLogic {
       dEnd = (b != null ? b : (a != null ? Math.max(a, today0.getTime()) : today0.getTime())) + DAY;
       if (dEnd <= dStart) dEnd = dStart + DAY;
     } else dStart = tEnd - (Number(dRange) || 14) * DAY;
-    const recent14 = orders.filter(o => o.ts >= dStart && o.ts < dEnd);
-    const revenue = recent14.reduce((a, o) => a + o.total, 0);
-    const items = recent14.reduce((a, o) => a + o.lines.reduce((x, l) => x + l.qty, 0), 0);
+    // Same rules as the Sales report: Qatar calendar days, cancelled orders left out, returns taken off.
+    const locDay = (ms) => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const sDay = locDay(dStart), eDay = locDay(dEnd);
+    const retOf = {}; (this.state.dbReturns || []).forEach(x => { if (x.kind === 'sales') retOf[x.ref] = (retOf[x.ref] || 0) + (Number(x.total) || 0); });
+    const netOf = (o) => Math.max(0, (Number(o.total) || 0) - (retOf[o.id] || 0));
+    const recent14 = orders.filter(o => String(o.status || '').toLowerCase() !== 'cancelled').filter(o => { const d = this.qDayOf(o.ts); return d >= sDay && d < eDay; });
+    const revenue = recent14.reduce((a, o) => a + netOf(o), 0);
+    const items = recent14.reduce((a, o) => a + o.lines.reduce((x, l) => x + (l.free ? 0 : (Number(l.qty) || 0)), 0), 0);
     const dFmt = (t) => new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
     const dashRangeLabel = ({ today: 'Today', '7': 'Last 7 days', '14': 'Last 14 days', '30': 'Last 30 days', month: 'This month', lastmonth: 'Last month', year: 'This year', all: 'All time' })[dRange]
       || (dFmt(dStart) + (dEnd - dStart > DAY ? ' – ' + dFmt(dEnd - DAY) : ''));
@@ -5254,7 +5259,7 @@ class Component extends DCLogic {
       const step = bucket === 'week' ? 7 : 1;
       for (let i = 0; i < nDays; i += step) { const st = new Date(dStart); st.setDate(st.getDate() + i); const en = new Date(dStart); en.setDate(en.getDate() + i + step); days.push({ start: st.getTime(), end: Math.min(en.getTime(), dEnd) }); }
     }
-    days.forEach(x => { x.val = Math.round(recent14.filter(o => o.ts >= x.start && o.ts < x.end).reduce((a, o) => a + o.total, 0) * 100) / 100; });
+    days.forEach(x => { const a = locDay(x.start), b = locDay(x.end); x.val = Math.round(recent14.filter(o => { const d = this.qDayOf(o.ts); return d >= a && d < b; }).reduce((t, o) => t + netOf(o), 0) * 100) / 100; });
     const dashChartTitle = 'Revenue per ' + bucket + ' (QAR)';
     const dashChartMinW = Math.max(240, days.length * 40) + 'px';
     const maxVal = Math.max(1, ...days.map(x => x.val));
@@ -7253,11 +7258,12 @@ class Component extends DCLogic {
 
       // ---- Home: sales summary ----
       ...(() => {
-        const nd = new Date();
-        const sDay = new Date(nd.getFullYear(), nd.getMonth(), nd.getDate()).getTime();
-        const sMonth = new Date(nd.getFullYear(), nd.getMonth(), 1).getTime();
-        const sum = (arr) => arr.reduce((a, o) => a + (Number(o.total) || 0), 0);
-        const td = orders.filter(o => o.ts >= sDay), mo = orders.filter(o => o.ts >= sMonth);
+        // same rules as the Sales report: Qatar days, no cancelled orders, returns taken off
+        const today = this.qDayOf(Date.now()), month = today.slice(0, 7);
+        const retOf = {}; (this.state.dbReturns || []).forEach(x => { if (x.kind === 'sales') retOf[x.ref] = (retOf[x.ref] || 0) + (Number(x.total) || 0); });
+        const sum = (arr) => arr.reduce((a, o) => a + Math.max(0, (Number(o.total) || 0) - (retOf[o.id] || 0)), 0);
+        const live = orders.filter(o => String(o.status || '').toLowerCase() !== 'cancelled');
+        const td = live.filter(o => this.qDayOf(o.ts) === today), mo = live.filter(o => this.qDayOf(o.ts).slice(0, 7) === month);
         const cnt = (n) => n + (n === 1 ? ' order' : ' orders');
         return {
           homeTodayTotal: fmt(sum(td)), homeTodayCount: cnt(td.length),

@@ -643,7 +643,8 @@ class Component extends DCLogic {
       if (error) throw error;
       this._testIds = this._testIds || new Set();
       (data || []).forEach(o => { if (this.onlyTest(o.lines, T)) this._testIds.add(o.id); });
-      this.setState({ dbOrders: (data || []).map(o => ({
+      // cancelled orders never count (same as the Sales report and Dashboard)
+      this.setState({ dbOrders: (data || []).filter(o => String(o.status || '').toLowerCase() !== 'cancelled').map(o => ({
         id: o.id, ts: new Date(o.created_at).getTime(), name: (this.onlyTest(o.lines, T) ? '🧪 ' : '') + (o.customer_name || ''),
         total: o.total || 0, expense: Number(o.expense) || 0, expenseType: o.expense_type || '', paymentStatus: o.payment_status || 'pending',
         platform: (!o.source || o.source === 'storefront') ? 'Website' : (o.source === 'manual' ? 'Manual' : o.source)

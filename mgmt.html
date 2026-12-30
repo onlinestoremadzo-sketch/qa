@@ -328,7 +328,8 @@
             <strong style="font-size: 14px;">{{ ptETitle }}</strong>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;">
               <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72; min-width: 0;">Partner<select onChange="{{ onPtEPartner }}" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; min-width: 0; width: 100%; box-sizing: border-box;"><sc-for list="{{ ptPartnerOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.selected }}">{{ o.l }}</option></sc-for></select></label>
-              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72; min-width: 0;">Type<select onChange="{{ onPtEKind }}" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; min-width: 0; width: 100%; box-sizing: border-box;"><sc-for list="{{ ptKindOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.selected }}">{{ o.l }}</option></sc-for></select></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72; min-width: 0;">Type<select onChange="{{ onPtEKind2 }}" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; min-width: 0; width: 100%; box-sizing: border-box;"><sc-for list="{{ ptKindOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.selected }}">{{ o.l }}</option></sc-for></select></label>
+              <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72; min-width: 0;">Category<select onChange="{{ onPtECat }}" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; min-width: 0; width: 100%; box-sizing: border-box;"><sc-for list="{{ ptCatOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.v }}" selected="{{ o.selected }}">{{ o.v }}</option></sc-for></select></label>
               <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72; min-width: 0;">Date<input type="date" value="{{ ptED.date }}" onChange="{{ onPtEDate }}" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; min-width: 0; width: 100%; box-sizing: border-box;"></label>
               <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #857D72; min-width: 0;">Amount (QAR)<input value="{{ ptED.amount }}" onChange="{{ onPtEAmount }}" type="number" step="0.01" min="0" style="background: #F1ECE2; border: 1px solid #D8CCBC; border-radius: 10px; padding: 9px 12px; font-size: 14px; outline: none; min-width: 0; width: 100%; box-sizing: border-box;"></label>
             </div>
@@ -383,6 +384,7 @@
         <div style="background: #FDF9F4; border: 1px solid #E7DECF; border-radius: 16px; overflow-x: auto; margin: 18px 0 16px;">
           <table style="width: 100%; border-collapse: collapse; min-width: 560px;">
             <tr><th style="background: #461610; color: #FDF9F4; font-size: 11.5px; font-weight: 600; text-align: left; padding: 9px 10px; white-space: nowrap;">Category</th><th style="background: #461610; color: #FDF9F4; font-size: 11.5px; font-weight: 600; text-align: left; padding: 9px 10px; white-space: nowrap;">Type</th><th style="background: #461610; color: #FDF9F4; font-size: 11.5px; font-weight: 600; text-align: right; padding: 9px 10px; white-space: nowrap;">Cash in (QAR)</th><th style="background: #461610; color: #FDF9F4; font-size: 11.5px; font-weight: 600; text-align: right; padding: 9px 10px; white-space: nowrap;">Cash out (QAR)</th><th style="background: #461610; color: #FDF9F4; font-size: 11.5px; font-weight: 600; text-align: right; padding: 9px 10px; white-space: nowrap;">Net cash movement</th></tr>
+            <sc-if value="{{ ptNoCatRows }}" hint-placeholder-val="{{ false }}"><tr><td colspan="5" style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; color: #A9A091;">Nothing in this period yet.</td></tr></sc-if>
             <sc-for list="{{ ptCatRows }}" as="c" hint-placeholder-count="6">
               <tr><td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px;">{{ c.cat }}</td><td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; color: #857D72;">{{ c.type }}</td><td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;">{{ c.inn }}</td><td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;">{{ c.out }}</td><td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: {{ c.netColor }};">{{ c.net }}</td></tr>
             </sc-for>
@@ -399,7 +401,7 @@
             <sc-for list="{{ ptEntries }}" as="e" hint-placeholder-count="3">
               <tr>
                 <td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; white-space: nowrap;">{{ e.date }}</td><td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px;">{{ e.who }}</td>
-                <td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px;"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ e.kindBg }}; color: {{ e.kindColor }}; white-space: nowrap;">{{ e.kindLabel }}</span></td>
+                <td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px;"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ e.kindBg }}; color: {{ e.kindColor }}; white-space: nowrap;">{{ e.kindLabel }}</span><div style="font-size: 11.5px; color: #857D72; margin-top: 3px;">{{ e.catLabel }}</div></td>
                 <td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600;">{{ e.amount }}</td><td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; color: #5C554B;">{{ e.description }}</td>
                 <td style="padding: 8px 10px; border-top: 1px solid #EFE7DA; font-size: 13px; white-space: nowrap; text-align: right;">
                   <sc-if value="{{ e.confirming }}" hint-placeholder-val="{{ false }}"><button onClick="{{ e.del }}" style="background: none; border: none; color: #B03A2E; font-size: 12.5px; cursor: pointer; text-decoration: underline; padding: 0 4px;">Yes, delete</button><button onClick="{{ e.cancelDel }}" style="background: none; border: none; color: #461610; font-size: 12.5px; cursor: pointer; text-decoration: underline; padding: 0 4px;">No</button></sc-if>
@@ -722,7 +724,7 @@ class Component extends DCLogic {
       this.setState({
         ptMissing: false,
         dbPartners: (p.data || []).map(r => ({ id: r.id, name: r.name || '', pct: Number(r.ownership_pct) || 0, opening: Number(r.opening_equity) || 0 })),
-        dbPartnerEntries: (e.data || []).map(r => ({ id: r.id, partnerId: r.partner_id, date: r.entry_date, kind: r.kind === 'out' ? 'out' : 'in', amount: Number(r.amount) || 0, description: r.description || '' }))
+        dbPartnerEntries: (e.data || []).map(r => ({ id: r.id, partnerId: r.partner_id, date: r.entry_date, kind: r.kind === 'out' ? 'out' : 'in', amount: Number(r.amount) || 0, description: r.description || '', category: r.category || '' }))
       });
     } catch (x) { console.warn('Madzo mgmt: could not load partners', x); }
   }
@@ -746,8 +748,15 @@ class Component extends DCLogic {
     if (!d.date) return this.setState({ ptErr: 'Choose the date.' });
     if (!(amount > 0)) return this.setState({ ptErr: 'Enter an amount above 0.' });
     this.setState({ ptSaving: true, ptErr: '' });
-    const sb = window.getSupabase(), row = { partner_id: d.partnerId, entry_date: d.date, kind: d.kind === 'out' ? 'out' : 'in', amount, description: String(d.description || '').trim() || null };
-    const r = d.id ? await sb.from('partner_entries').update(row).eq('id', d.id) : await sb.from('partner_entries').insert(row);
+    const kind = d.kind === 'out' ? 'out' : 'in';
+    const category = this.ptCatsFor(kind).indexOf(d.category) >= 0 ? d.category : this.ptCatsFor(kind)[0];
+    const sb = window.getSupabase(), row = { partner_id: d.partnerId, entry_date: d.date, kind, amount, description: String(d.description || '').trim() || null, category };
+    const put = (x) => d.id ? sb.from('partner_entries').update(x).eq('id', d.id) : sb.from('partner_entries').insert(x);
+    let r = await put(row);
+    if (r.error && /category/i.test(r.error.message || '')) {
+      if (category !== this.ptCatsFor(kind)[0]) return this.setState({ ptSaving: false, ptErr: 'To save a category, run madzo-update-36.sql in Supabase once.' });
+      const { category: _c, ...rest } = row; r = await put(rest);
+    }
     if (r.error) return this.setState({ ptSaving: false, ptErr: 'Could not save: ' + r.error.message });
     await this.loadPartners();
     this.setState({ ptSaving: false, ptEDraft: null, ptMsg: (row.kind === 'in' ? 'Money put in' : 'Money taken out') + ' saved.' });
@@ -777,17 +786,19 @@ class Component extends DCLogic {
     const partners = this.state.dbPartners || [], pEntries = this.state.dbPartnerEntries || [];
     const ptIn = pEntries.filter(e => e.kind === 'in' && on(e.date)), ptOut = pEntries.filter(e => e.kind === 'out' && on(e.date));
     const sum = (a, f) => a.reduce((t, x) => t + (Number(f(x)) || 0), 0);
-    const capIn = sum(ptIn, e => e.amount), draws = sum(ptOut, e => e.amount);
+    const isCap = (e) => this.ptCatOf(e) === 'Capital Contribution', isDraw = (e) => this.ptCatOf(e) === 'Partner Draw';
+    const capIn = sum(ptIn.filter(isCap), e => e.amount), draws = sum(ptOut.filter(isDraw), e => e.amount);
+    const otherInc = ptIn.filter(e => !isCap(e)), otherExp = ptOut.filter(e => !isDraw(e));   // company income / expenses passed through a partner
     const paidSales = sum(orders.filter(o => o.paymentStatus === 'paid' && on(dayOf(o.ts))), o => o.total);
     const paidSalesRet = sum(rets.filter(r => r.kind === 'sales' && r.paid && on(dayOf(r.ts))), r => r.total);
     const paidPurch = sum(pos.filter(p => p.paymentStatus === 'paid' && on(p.date || dayOf(p.ts))), p => p.netAmount);
     const paidPurRet = sum(rets.filter(r => r.kind === 'purchase' && r.paid && on(dayOf(r.ts))), r => r.total);
     const exps = expenses.filter(e => on(e.date));
-    const income = paidSales - paidSalesRet;
-    const expTotal = (paidPurch - paidPurRet) + sum(exps, e => e.amount);
+    const income = paidSales - paidSalesRet + sum(otherInc, e => e.amount);
+    const expTotal = (paidPurch - paidPurRet) + sum(exps, e => e.amount) + sum(otherExp, e => e.amount);
     const result = income - expTotal;
     const opening = Number(this.state.openingBalance) || 0;
-    const cashIn = capIn + paidSales + paidPurRet, cashOut = draws + paidPurch + paidSalesRet + sum(exps, e => e.amount);
+    const cashIn = capIn + paidSales + paidPurRet + sum(otherInc, e => e.amount), cashOut = draws + paidPurch + paidSalesRet + sum(exps, e => e.amount) + sum(otherExp, e => e.amount);
     const cash = opening + cashIn - cashOut;
 
     // category table — the MADZO list, then any other expense type in use
@@ -798,13 +809,15 @@ class Component extends DCLogic {
     add('Capital Contribution', 'Partner In', capIn, 0); add('Partner Draw', 'Partner Out', 0, draws);
     add('Revenue', 'Income', paidSales, paidSalesRet); add('Product Purchase', 'Expense', paidPurRet, paidPurch);
     exps.forEach(e => add(this.mapExpenseCat(e.category), 'Expense', 0, e.amount));
-    const catRows = Object.values(rowsBy).map(r => ({ cat: r.cat, type: r.type, inn: n2(r.inn), out: n2(r.out), net: n2(r.inn - r.out), netColor: r.inn - r.out < 0 ? '#B03A2E' : '#2E2A26' }));
+    otherInc.forEach(e => add(this.ptCatOf(e), 'Income', e.amount, 0));
+    otherExp.forEach(e => add(this.ptCatOf(e), 'Expense', 0, e.amount));
+    const catRows = Object.values(rowsBy).filter(r => Math.abs(r.inn) > 0.004 || Math.abs(r.out) > 0.004).map(r => ({ cat: r.cat, type: r.type, inn: n2(r.inn), out: n2(r.out), net: n2(r.inn - r.out), netColor: r.inn - r.out < 0 ? '#B03A2E' : '#2E2A26' }));
     const totIn = Object.values(rowsBy).reduce((t, r) => t + r.inn, 0), totOut = Object.values(rowsBy).reduce((t, r) => t + r.out, 0);
 
     const pctTotal = sum(partners, p => p.pct);
     const year = start.slice(0, 4) === String(new Date().getFullYear()) ? start.slice(0, 4) : (start.slice(0, 4) + '–' + new Date().getFullYear());
     const pRows = partners.map(p => {
-      const pin = sum(ptIn.filter(e => e.partnerId === p.id), e => e.amount), pout = sum(ptOut.filter(e => e.partnerId === p.id), e => e.amount);
+      const pin = sum(ptIn.filter(e => e.partnerId === p.id && isCap(e)), e => e.amount), pout = sum(ptOut.filter(e => e.partnerId === p.id && isDraw(e)), e => e.amount);
       const share = result * p.pct / 100, end = p.opening + pin - pout + share;
       return {
         key: p.id, name: p.name, pct: (Math.round(p.pct * 100) / 100) + '%', opening: n2(p.opening), pin: n2(pin), pout: n2(pout), share: n2(share), end: n2(end),
@@ -818,10 +831,10 @@ class Component extends DCLogic {
     const pName = (id) => (partners.find(p => p.id === id) || {}).name || '—';
     const dfmt = (d) => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
     const eRows = pEntries.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(e => ({
-      key: e.id, date: dfmt(e.date), who: pName(e.partnerId), kindLabel: e.kind === 'in' ? 'Money put in' : 'Money taken out',
+      key: e.id, date: dfmt(e.date), who: pName(e.partnerId), kindLabel: e.kind === 'in' ? 'Money put in' : 'Money taken out', catLabel: this.ptCatOf(e),
       kindBg: e.kind === 'in' ? '#DDF0E2' : '#F9E0DC', kindColor: e.kind === 'in' ? '#1E8A4C' : '#B03A2E',
       amount: n2(e.amount), description: e.description || '—', before: !on(e.date),
-      edit: () => this.setState({ ptEDraft: { id: e.id, partnerId: e.partnerId, date: e.date, kind: e.kind, amount: String(e.amount), description: e.description }, ptErr: '', ptMsg: '' }),
+      edit: () => this.setState({ ptEDraft: { id: e.id, partnerId: e.partnerId, date: e.date, kind: e.kind, category: this.ptCatOf(e), amount: String(e.amount), description: e.description }, ptErr: '', ptMsg: '' }),
       askDel: () => this.setState({ ptConfirmDel: 'e:' + e.id }), confirming: this.state.ptConfirmDel === 'e:' + e.id, notConfirming: this.state.ptConfirmDel !== 'e:' + e.id,
       del: () => this.deletePartnerThing('entry', e.id), cancelDel: () => this.setState({ ptConfirmDel: null })
     }));
@@ -839,7 +852,7 @@ class Component extends DCLogic {
       ptTotPct: (Math.round(pctTotal * 100) / 100) + '%', ptPctWarn: pRows.length > 0 && Math.abs(pctTotal - 100) > 0.01,
       ptTotOpening: n2(sum(partners, p => p.opening)), ptTotIn: n2(capIn), ptTotOut: n2(draws), ptTotShare: n2(result * pctTotal / 100), ptTotEnd: n2(totEnd),
       ptShareTitle: 'Share of ' + year + ' result',
-      ptCatRows: catRows, ptCatTotIn: n2(totIn), ptCatTotOut: n2(totOut), ptCatTotNet: n2(totIn - totOut),
+      ptCatRows: catRows, ptNoCatRows: catRows.length === 0, ptCatTotIn: n2(totIn), ptCatTotOut: n2(totOut), ptCatTotNet: n2(totIn - totOut),
       ptEntries: eRows, ptHasEntries: eRows.length > 0, ptNoEntries: eRows.length === 0,
       ptPFormOpen: !!pd, ptPD: pd || {}, ptPTitle: pd && pd.id ? 'Edit partner' : 'New partner',
       ptNewPartner: () => this.setState({ ptPDraft: { name: '', pct: '', opening: '0' }, ptErr: '', ptMsg: '' }),
@@ -851,11 +864,17 @@ class Component extends DCLogic {
       ptNewEntry: (kind) => () => this.setState({ ptEDraft: { partnerId: (partners[0] || {}).id || '', date: today, kind, amount: '', description: '' }, ptErr: '', ptMsg: '' }),
       onPtEPartner: setE('partnerId'), onPtEDate: setE('date'), onPtEKind: setE('kind'), onPtEAmount: setE('amount'), onPtEDesc: setE('description'),
       ptPartnerOpts: partners.map(p => ({ v: p.id, l: p.name, selected: ed && ed.partnerId === p.id })),
-      ptKindOpts: [{ v: 'in', l: 'Money put in (capital)' }, { v: 'out', l: 'Money taken out (draw)' }].map(o => ({ ...o, selected: ed && ed.kind === o.v })),
+      onPtEKind2: (e) => { const v = e.target.value; this.setState(s => ({ ptEDraft: { ...s.ptEDraft, kind: v, category: this.ptCatsFor(v)[0] }, ptErr: '' })); },
+      onPtECat: setE('category'),
+      ptCatOpts: ed ? this.ptCatsFor(ed.kind).map(c => ({ v: c, selected: (ed.category || this.ptCatsFor(ed.kind)[0]) === c })) : [],
+      ptKindOpts: [{ v: 'in', l: 'Money put in' }, { v: 'out', l: 'Money taken out' }].map(o => ({ ...o, selected: ed && ed.kind === o.v })),
       ptSaveEntry: () => this.savePartnerEntry(), ptCancelE: () => this.setState({ ptEDraft: null, ptErr: '' }),
       ptSaving: this.state.ptSaving, ptErr: this.state.ptErr, ptMsg: this.state.ptMsg
     };
   }
+  // Categories for partner money: put in = capital or company income; taken out = draw or a company expense paid.
+  ptCatsFor(kind) { return kind === 'out' ? ['Partner Draw'].concat(this.expenseCats()) : ['Capital Contribution', 'Consulting / Service Income', 'Other Income']; }
+  ptCatOf(e) { const c = e.category; return this.ptCatsFor(e.kind).indexOf(c) >= 0 ? c : this.ptCatsFor(e.kind)[0]; }
   // MADZO expense types (as in the partner-capital Excel). Old types are mapped onto these.
   expenseCats() { return ['Operating Expense', 'Rent & Utilities', 'Salaries & Wages', 'Marketing & Advertising', 'Software & Subscriptions', 'Travel & Meals', 'Office Supplies', 'Professional Fees', 'Taxes & Licenses', 'Expense Reimbursement', 'Equipment / Asset Purchase', 'Company Formation', 'Government Fees', 'Product Purchase', 'Banking & Financial Charges', 'Delivery & Shipping', 'Other Expense']; }
   mapExpenseCat(c) {

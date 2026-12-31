@@ -6660,7 +6660,7 @@ class Component extends DCLogic {
       },
       goCreateProduct: () => this.setState(s => ({
         tab: 'inv', invView: 'products', showAddForm: true, newProdError: '',
-        newProd: { ...s.newProd, id: s.newProd.id || this.nextId() }
+        newProd: { ...s.newProd, id: s.newProd.id || this.nextId(), idAuto: s.newProd.id ? s.newProd.idAuto : true }
       })),
       tabStock: () => this.setState({ tab: 'inv', invView: 'products' }),
       tabImages: () => this.setState({ tab: 'images' }),
@@ -7118,7 +7118,7 @@ class Component extends DCLogic {
       savingProd: !!this.state.savingProd,
       savingProdOpacity: this.state.savingProd ? '0.6' : '1',
       saveProdLabel: this.state.savingProd ? 'Translating & saving…' : 'Save product',
-      onNewId: (e) => { const v = e.target.value; if (!openProductById(v)) this.setState(s => ({ newProd: { ...s.newProd, id: v } })); },
+      onNewId: (e) => { const v = e.target.value; if (!openProductById(v)) this.setState(s => ({ newProd: { ...s.newProd, id: v, idAuto: false } })); },
       idFoundMsg: this.state.idFoundMsg || '',
       newMainVal: resolveCat(this.state.newProd.mainCat, this.state.newProd.cat).main,
       newCatVal: resolveCat(this.state.newProd.mainCat, this.state.newProd.cat).cat,
@@ -7185,9 +7185,14 @@ class Component extends DCLogic {
         const rcNew = resolveCat(np.mainCat, np.cat);
         if (!rcNew.cat) { this.setState({ newProdError: 'Please choose a sub category — or create one with "+ New sub category…" in the Sub category dropdown.' }); return; }
         const cat2New = resolveCat2(rcNew.cat, np.cat2);
-        const existing = prods.map(p => p.sku);
-        let sku = String(np.id || '').trim() || this.nextId();
-        if (existing.includes(sku)) { this.setState({ newProdError: 'Product ID "' + sku + '" already exists — choose another.' }); return; }
+        // Check the IDs that are in the database right now (another tab or person may have added products since this page loaded).
+        let existing = prods.map(p => p.sku);
+        try { const { data: live } = await window.getSupabase().from('products').select('sku'); if (Array.isArray(live)) existing = [...new Set(existing.concat(live.map(r => r.sku)))]; } catch (e) { /* use the list we have */ }
+        const has = (k) => existing.some(x => String(x || '').toLowerCase() === String(k || '').toLowerCase());
+        const nextFree = () => { let n = Math.max(0, ...existing.map(x => { const m = /^MZ-(\d+)$/i.exec(x || ''); return m ? parseInt(m[1], 10) : 0; })) + 1; while (has('MZ-' + String(n).padStart(4, '0'))) n++; return 'MZ-' + String(n).padStart(4, '0'); };
+        let sku = String(np.id || '').trim();
+        if (!sku || (np.idAuto && has(sku))) sku = nextFree();   // the suggested ID was taken meanwhile — use the next free one
+        if (has(sku)) { this.setState({ newProdError: 'Product ID "' + sku + '" already exists — choose another (next free: ' + nextFree() + ').' }); return; }
         this.setState({ newProdError: '', savingProd: true });
         const [nameAr, descAr] = await Promise.all([this.translateAr(np.name), this.translateAr(np.desc)]);
         const row = {
@@ -7212,7 +7217,7 @@ class Component extends DCLogic {
         if (error) { this.setState({ savingProd: false, newProdError: this.needsSql(error) ? 'Buy price, discount price, expiry and Sub category II need a one-time database update — run madzo-products-v2.sql and madzo-update-9.sql in Supabase, then save again.' : error.message }); return; }
         if (this.state.newProdFile) await this.uploadProductImage(sku, this.state.newProdFile);
         this.setState({ savingProd: false, newProdFile: null });
-        this.setState({ newProd: { id: '', name: '', mainCat: 'cosmetics', cat: 'skincare', cat2: '', brand: '', desc: '', price: '', compare: '', stock: '', buyPrice: '', expiry: '', freeItem: false }, newProdError: '', showAddForm: false });
+        this.setState({ newProd: { id: '', idAuto: true, name: '', mainCat: 'cosmetics', cat: 'skincare', cat2: '', brand: '', desc: '', price: '', compare: '', stock: '', buyPrice: '', expiry: '', freeItem: false }, newProdError: '', showAddForm: false });
         this.loadProducts();
       },
       editError: this.state.editError,
